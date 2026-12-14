@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>골드로그 GOLDLOG</title>
-<meta name="claude:search" content="골드로그(GOLDLOG) 베타. 주얼리 매장용 도구 시제품. 매장마다 전용 주소(goldlog.co.kr/매장이름)와 로그인, 따로 보관되는 데이터를 주는 구조이고, 공통 시세 한 번 입력으로 모든 매장 시세가 따라 바뀐다. 순금 시세 한 칸으로 14K·18K 판매가·매입가 시세판이 자동으로 채워지고, 맞춤·예물 견적 계산기도 있다. 오늘 금 시세와 순도, 중량, 손실, 공임을 넣으면 고객에게 보낼 견적 카드와 카톡용 글이 바로 만들어지고, 저장한 견적은 시세가 바뀌면 새 금액으로 다시 계산된다. 금은방 견적서, 반지 견적 계산기. 손님 금 매입 계산(중량 차감 후 순도 곱하기)도 같은 화면 탭에서 바로 된다. 재고는 사진, 품번, 종류, 순도, 색상, 중량, 사이즈, 스톤, 공임·스톤 원가, 거래처, 입고일, 위탁 구분, 상태(재고·주문·수리·대여·판매완료)로 등록하고 사진 카드 목록으로 찾는다.">
+<meta name="claude:search" content="골드로그(GOLDLOG) 베타. 주얼리 매장용 도구 시제품. 매장마다 전용 주소(goldlog.co.kr/매장이름)와 로그인, 따로 보관되는 데이터를 주는 구조이고, 공통 시세 한 번 입력으로 모든 매장 시세가 따라 바뀐다. 순금 시세 한 칸으로 14K·18K 판매가·매입가 시세판이 자동으로 채워지고, 맞춤·예물 견적 계산기도 있다. 오늘 금 시세와 순도, 중량, 손실, 공임을 넣으면 고객에게 보낼 견적 카드와 카톡용 글이 바로 만들어지고, 저장한 견적은 시세가 바뀌면 새 금액으로 다시 계산된다. 주얼리샵 견적서, 귀금속 견적 계산기, 반지 견적 계산기. 손님 금 매입 계산(중량 차감 후 순도 곱하기)도 같은 화면 탭에서 바로 된다. 재고는 사진, 품번, 종류, 순도, 색상, 중량, 사이즈, 스톤, 공임·스톤 원가, 거래처, 입고일, 위탁 구분, 상태(재고·주문·수리·대여·판매완료)로 등록하고 사진 카드 목록으로 찾는다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <style>
@@ -267,13 +267,13 @@ body,input,select,.tot b,.mini b,.stats b,.r2 b,.ln .p,.sv .p,.inv td,.g,.chg,.a
 <div class="addr" aria-live="polite">goldlog.co.kr/<b id="gAddr">매장 선택</b></div>
 <div class="slist" id="gList"></div>
 <form class="box" id="gForm"><h2>매장 비밀번호</h2><div class="row" style="margin:0"><div><label for="gPin">비밀번호 4자리</label><input id="gPin" type="password" inputmode="numeric" autocomplete="off"></div><div style="display:flex;align-items:end"><button class="main" style="width:100%">입장</button></div></div><div class="gmsg" id="gMsg"></div><p class="note" style="margin:4px 0 0">미리보기 비밀번호: 아비오 0000 · 원보석 1111</p></form>
-<details class="box"><summary>+ 새 매장 만들기</summary><form id="gNew" style="margin-top:12px"><div class="row"><div><label for="nId">주소 이름 (영문·숫자)</label><input id="nId" autocomplete="off" placeholder="예: myshop"></div><div><label for="nName">매장 이름</label><input id="nName" placeholder="예: ○○ 금은방"></div></div><div class="row"><div><label for="nPin">비밀번호 4자리</label><input id="nPin" inputmode="numeric" autocomplete="off"></div><div><label for="nSrc">시세</label><select id="nSrc"><option value="common">공통 시세 따르기 (자동)</option><option value="own">우리 매장이 직접 입력</option></select></div></div><button class="main">매장 만들기</button><div class="gmsg" id="nMsg"></div></form></details>
+<details class="box"><summary>+ 새 매장 만들기</summary><form id="gNew" style="margin-top:12px"><div class="row"><div><label for="nId">주소 이름 (영문·숫자)</label><input id="nId" autocomplete="off" placeholder="예: myshop"></div><div><label for="nName">매장 이름</label><input id="nName" placeholder="예: ○○ 주얼리"></div></div><div class="row"><div><label for="nPin">비밀번호 4자리</label><input id="nPin" inputmode="numeric" autocomplete="off"></div><div><label for="nSrc">시세</label><select id="nSrc"><option value="common">공통 시세 따르기 (자동)</option><option value="own">우리 매장이 직접 입력</option></select></div></div><button class="main">매장 만들기</button><div class="gmsg" id="nMsg"></div></form></details>
 <details class="box"><summary>공통 시세 (자동 반영 자리)</summary><form id="gCom" style="margin-top:12px"><div class="row"><div><label for="cP">순금 1돈 공통 시세</label><input id="cP" class="won" inputmode="numeric"></div><div style="display:flex;align-items:end"><button style="width:100%">모든 매장에 반영</button></div></div><p class="note" style="margin:0" id="cNote"></p></form></details>
 <p class="note">미리보기예요. 매장 데이터는 이 기기 안에서만 매장별로 나뉘어 저장돼요. 실제 서비스에서는 서버(Supabase)에서 로그인과 매장별 데이터 분리를 하고, 공통 시세는 서버가 자동으로 받아 와서 넣어요.</p>
 </div></section>
 <section class="gate cg" id="cgate"><div class="gin">
 <div class="brand">GOLDLOG</div>
-<p class="eyebrow">금은방 장부·재고·견적</p>
+<p class="eyebrow">주얼리샵 장부·재고·견적</p>
 <div class="gn-head"><h1>골드로그 <em>입장</em></h1><img class="gn-jewel gn-sm" src="img/bar.webp" alt="" aria-hidden="true"></div>
 <div class="tabs2" id="cgTabs"><button type="button" data-cg="in" class="on">로그인</button><button type="button" data-cg="up">회원가입</button></div>
 <form class="box" id="cgIn"><div class="row" style="margin:0"><div><label for="ciE">이메일</label><input id="ciE" type="email" autocomplete="email" placeholder="예: name@naver.com" required></div><div><label for="ciP">비밀번호</label><input id="ciP" type="password" autocomplete="current-password" required></div></div>
