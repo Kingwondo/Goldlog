@@ -123,6 +123,7 @@ window.GNC={on:true,sb,VIEW,session,begin,signOut,isAdmin,push,flush,photoPut,ph
  signUp:(email,password,meta)=>sb.auth.signUp({email,password,options:{data:meta,emailRedirectTo:location.origin+location.pathname}}),
  nameFree:n=>sb.rpc('gn_name_free',{p_name:n}),
  codeOk:c=>sb.rpc('gn_code_ok',{p_code:c}),
+ resend:email=>sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname}}),
  reset:email=>sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}),
  findEmail:phone=>sb.rpc('gn_find_email',{p_phone:phone}),
  setPw:password=>sb.auth.updateUser({password}),

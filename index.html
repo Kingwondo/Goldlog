@@ -962,7 +962,9 @@ async function cloudGate(){
  GNC.onRecovery(()=>{recov=true;entered=true;document.body.classList.add('locked');show('new')});
  g('cgIn').addEventListener('submit',async e=>{e.preventDefault();g('ciM').textContent='확인 중…';
   const{data,error}=await GNC.signIn(g('ciE').value.trim(),g('ciP').value);
-  if(error){g('ciM').textContent=kr(error);return}g('ciP').value='';g('ciM').textContent='';enter(data.user)});
+  if(error){g('ciM').textContent=kr(error);if(/not confirmed/i.test(error.message||'')){const rb=document.createElement('button');rb.type='button';rb.textContent='인증 메일 다시 보내기';rb.style.marginLeft='8px';
+   rb.onclick=async()=>{rb.disabled=true;const{error:e2}=await GNC.resend(g('ciE').value.trim());g('ciM').textContent=e2?kr(e2):'인증 메일을 다시 보냈어요. 받은편지함·스팸함·프로모션 탭을 확인해 주세요.'};g('ciM').append(rb)}return}
+  g('ciP').value='';g('ciM').textContent='';enter(data.user)});
  g('ciForgot').onclick=async()=>{const em=g('ciE').value.trim();if(!em){g('ciM').textContent='위에 이메일을 먼저 넣어 주세요.';g('ciE').focus();return}
   const{error}=await GNC.reset(em);g('ciM').textContent=error?kr(error):'비밀번호를 바꾸는 링크를 메일로 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요.'};
  g('ciFind').onclick=()=>{g('cfM').textContent='';show('find');g('cfT').focus()};g('cfBack').onclick=()=>show('in');
