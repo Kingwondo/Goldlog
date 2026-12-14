@@ -16,9 +16,11 @@ Deno.serve(async (req) => {
     if (!u?.user) return out(401, { error: "login" });
     const { data: isAdmin } = await admin.from("gn_admins").select("user_id").eq("user_id", u.user.id).maybeSingle();
     if (!isAdmin) return out(403, { error: "not admin" });
-    const { member } = await req.json();
-    const { data: m } = await admin.from("gn_members").select("shop,email").eq("user_id", member).maybeSingle();
-    const { data: a } = await admin.from("gn_access").select("reason,status").eq("member", member).order("id", { ascending: false }).limit(1).maybeSingle();
+    const { store } = await req.json();
+    const { data: st } = await admin.from("gn_store").select("name").eq("id", store).maybeSingle();
+    const { data: ow } = await admin.from("gn_staff").select("email").eq("store_id", store).eq("role", "owner").maybeSingle();
+    const m = st && ow ? { shop: st.name, email: ow.email } : null;
+    const { data: a } = await admin.from("gn_req").select("reason,status").eq("store_id", store).order("id", { ascending: false }).limit(1).maybeSingle();
     if (!m || !a || a.status !== "pending") return out(400, { error: "no pending request" });
     const app = Deno.env.get("APP_URL") || "";
     const html = `<p>${esc(m.shop || "회원")} 사장님, 안녕하세요.</p>

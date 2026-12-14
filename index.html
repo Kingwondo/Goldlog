@@ -276,9 +276,9 @@ body,input,select,.tot b,.mini b,.stats b,.r2 b,.ln .p,.sv .p,.inv td,.g,.chg,.a
 <p class="eyebrow">금은방 장부·재고·견적</p>
 <div class="gn-head"><h1>골드노트 <em>입장</em></h1><img class="gn-jewel gn-sm" src="img/bar.webp" alt="" aria-hidden="true"></div>
 <div class="tabs2" id="cgTabs"><button type="button" data-cg="in" class="on">로그인</button><button type="button" data-cg="up">회원가입</button></div>
-<form class="box" id="cgIn"><div class="row" style="margin:0"><div><label for="ciE">이메일</label><input id="ciE" type="email" autocomplete="email" required></div><div><label for="ciP">비밀번호</label><input id="ciP" type="password" autocomplete="current-password" required></div></div>
+<form class="box" id="cgIn"><div class="row" style="margin:0"><div><label for="ciE">이메일</label><input id="ciE" type="email" autocomplete="email" placeholder="예: name@naver.com" required></div><div><label for="ciP">비밀번호</label><input id="ciP" type="password" autocomplete="current-password" required></div></div>
 <div class="btns" style="margin-top:12px"><button class="main" style="flex:1">로그인</button><button type="button" id="ciForgot">비밀번호 찾기</button><button type="button" id="ciFind">아이디 찾기</button></div><div class="gmsg" id="ciM"></div></form>
-<form class="box" id="cgUp" hidden><div class="row" style="margin:0"><div><label for="cuS">매장 이름</label><input id="cuS" placeholder="예: ○○ 금은방" required></div><div><label for="cuE">이메일</label><input id="cuE" type="email" autocomplete="email" required></div></div>
+<form class="box" id="cgUp" hidden novalidate><p class="note" id="cuJoin" hidden style="margin:0 0 10px"></p><div class="row" style="margin:0"><div id="cuSW"><label for="cuS">매장 이름 (같은 이름은 한 번만 가입돼요)</label><input id="cuS" placeholder="예: 아비오 주얼리 강남"></div><div><label for="cuE">이메일 (전체 주소)</label><input id="cuE" type="email" autocomplete="email" placeholder="예: name@naver.com" required></div></div>
 <div class="row"><div><label for="cuT">휴대폰 번호 (아이디 찾기용)</label><input id="cuT" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" required></div><div></div></div>
 <div class="row"><div><label for="cuP">비밀번호 (8자 이상)</label><input id="cuP" type="password" autocomplete="new-password" required></div><div><label for="cuP2">비밀번호 한 번 더</label><input id="cuP2" type="password" autocomplete="new-password" required></div></div>
 <button class="main" style="width:100%">가입하기</button><div class="gmsg" id="cuM"></div></form>
@@ -286,6 +286,7 @@ body,input,select,.tot b,.mini b,.stats b,.r2 b,.ln .p,.sv .p,.inv td,.g,.chg,.a
 <form class="box" id="cgNew" hidden><h2>새 비밀번호</h2><div class="row" style="margin:0"><div><label for="cnP">새 비밀번호 (8자 이상)</label><input id="cnP" type="password" autocomplete="new-password" required></div><div style="display:flex;align-items:end"><button class="main" style="width:100%">바꾸기</button></div></div><div class="gmsg" id="cnM"></div></form>
 <p class="note">우리 매장 장부·재고·사진은 우리 매장 계정에서만 보여요. 다른 매장은 물론이고 골드노트 운영자도 비밀번호를 알 수 없어요. 휴대폰과 PC에서 같은 계정으로 들어가면 같은 장부가 보여요.</p>
 </div></section>
+<div class="sheet" id="tsheet" hidden><div class="spanel" role="dialog" aria-modal="true" aria-labelledby="tsTitle"><div class="shead"><h2 id="tsTitle">매장 사람들</h2><button class="x" id="t_close" type="button">닫기</button></div><div id="t_body"></div><div class="gmsg" id="t_msg"></div></div></div>
 <header class="top"><div class="tin"><div class="brand" id="brand" aria-label="골드노트">GOLDNOTE</div><span class="stchip" id="gnStore"></span><button class="x" id="gnOut" type="button">매장 나가기</button>
 <div class="seg" id="psrc" role="group" aria-label="기준 시세"><button type="button" data-src="kgx" class="on">금거래소</button><button type="button" data-src="jn">종로 도매</button></div><div class="pin"><label for="price">오늘 순금 1돈</label><input id="price" class="won" inputmode="numeric" value="707,000"><span class="chg" id="chg"></span></div>
 </div></header>
@@ -903,20 +904,21 @@ async function cloudGate(){
  const fmtD=d=>{const t=new Date(d);return `${t.getFullYear()!==new Date().getFullYear()?t.getFullYear()+'년 ':''}${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`};
  const bar=()=>{let b=g('gnBar');if(!b){b=document.createElement('div');b.id='gnBar';b.className='gnbar';document.querySelector('header.top').after(b)}return b};
  const bh=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- async function access(){if(GNC.VIEW)return;const{data}=await GNC.myAccess();const b=bar();const r=(data||[])[0];
+ async function access(){if(GNC.VIEW)return;const{data}=await GNC.myReq();const own=GNC.role()==='owner';const b=bar();const r=(data||[])[0];
   if(!r){b.classList.remove('pop');b.hidden=!b.dataset.keep;if(b.dataset.keep)b.innerHTML=b.dataset.keep;return}b.hidden=false;
+  if(r.status==='pending'&&!own){b.classList.remove('pop');b.innerHTML='골드노트 운영자가 장부 열람을 요청했어요. 사장님 계정에서 허락할 수 있어요.';return}
   if(r.status==='pending'){b.classList.add('pop');b.innerHTML=`<b>골드노트 운영자가 장부 열람을 요청했어요.</b> ${r.reason?'사유: '+bh(r.reason)+'. ':''}허락하면 운영자가 우리 앱 화면을 그대로 보고 <u>고쳐 줄 수</u> 있어요. 고친 내역은 여기 남고, "열람 취소"를 누르면 바로 끝나요. <span class="btns"><button type="button" class="main" data-ac="ok">허락</button><button type="button" data-ac="no">거절</button></span>`}
   else{b.classList.remove('pop');const au=((await GNC.audit()).data||[]).map(x=>`${KN[x.k]||x.k} (${fmtD(x.at)})`).join(', ');
-   b.innerHTML=`운영자가 우리 장부를 <b>보고 고칠 수 있어요</b> (${fmtD(r.answered_at)} 허락). ${au?'최근 운영자가 바꾼 것: '+bh(au)+'. ':''}<span class="btns"><button type="button" data-ac="stop">열람 취소</button></span>`}
+   b.innerHTML=`운영자가 우리 장부를 <b>보고 고칠 수 있어요</b> (${fmtD(r.answered_at)} 허락). ${au?'최근 운영자가 바꾼 것: '+bh(au)+'. ':''}${own?'<span class="btns"><button type="button" data-ac="stop">열람 취소</button></span>':''}`}
   b.onclick=async e=>{const a=e.target.closest('[data-ac]');if(!a)return;a.disabled=true;
    if(a.dataset.ac==='stop')await GNC.revoke(r.id);else await GNC.answer(r.id,a.dataset.ac==='ok');access()}}
  const KN={qinv:'재고',qsales:'판매 장부',qbuys:'매입 장부',qords:'주문·수리',qset:'매장 설정',qstone:'스톤 단가표',qsaved:'저장 견적',qprice:'시세',qtab:'보던 화면'};
- const blockMsg={ban:'이용이 정지된 계정이에요. 골드노트 운영자에게 문의해 주세요.',notadmin:'관리자만 열람할 수 있어요.',noview:'회원의 열람 허락이 없거나 열람이 취소됐어요.'};
+ const blockMsg={nostore:'이 계정에 연결된 매장이 없어요. 사장님께 초대 링크를 다시 받아 주세요.',ban:'이용이 정지된 계정이에요. 골드노트 운영자에게 문의해 주세요.',notadmin:'관리자만 열람할 수 있어요.',noview:'매장 사장님의 열람 허락이 없거나 열람이 취소됐어요.'};
  const enter=async user=>{if(entered)return;entered=true;
   const info=await GNC.begin(user);
   if(info.blocked){entered=false;show('in');
    g('ciM').textContent=info.blocked==='exp'?`사용 기간이 ${fmtD(info.until)}에 끝났어요. 골드노트 운영자에게 연장을 문의해 주세요.`:blockMsg[info.blocked];
-   if(info.blocked==='ban'||info.blocked==='exp')await GNC.signOut();
+   if(['ban','exp','nostore'].includes(info.blocked))await GNC.signOut();
    if(GNC.VIEW){const a=document.createElement('a');a.href='admin.html';a.textContent=' 관리자 페이지로';g('ciM').append(a)}
    return}
   if(!GN.stores()[info.sid])GN.addStore(info.sid,{name:info.shop,pin:'',src:'own'});
@@ -926,13 +928,33 @@ async function cloudGate(){
   g('gnStore').textContent=GN.store().name;
   const out=g('gnOut');
   if(info.view){out.textContent='열람 끝내기';out.onclick=()=>{const p='gn:'+info.sid+':';Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k));location.replace('admin.html')};
-   const b=bar();b.classList.add('view');b.innerHTML=info.view.edit?`<b>열람 중</b> · ${bh(info.view.email)} · 여기서 고치면 회원 장부에 바로 저장되고, 회원에게 바꾼 내역이 보여요.`:`<b>열람 중</b> · ${bh(info.view.email)} · 보기만 가능해요.`;return}
+   const b=bar();b.classList.add('view');b.innerHTML=info.view.edit?`<b>열람 중</b> · ${bh(info.shop)} · 여기서 고치면 매장 장부에 바로 저장되고, 매장에 바꾼 내역이 보여요.`:`<b>열람 중</b> · ${bh(info.shop)} · 보기만 가능해요.`;return}
   out.textContent='로그아웃';out.onclick=async()=>{out.disabled=true;await GNC.signOut();location.replace(location.pathname)};
   const sy=document.createElement('small');sy.id='gnSync';g('gnStore').append(sy);
   GNC.onStatus(s=>{sy.textContent=s==='ok'?' · 저장됨':s==='off'?' · 인터넷 꺼짐':' · 저장 대기'});
   if(info.until&&new Date(info.until)-Date.now()<7*864e5){bar().dataset.keep=`사용 기간이 <b>${fmtD(info.until)}</b>까지예요. 연장은 골드노트 운영자에게 문의해 주세요.`}
+  const tb=document.createElement('button');tb.type='button';tb.className='x';tb.id='gnTeam';tb.textContent='매장 사람들';out.before(tb);tb.onclick=team;
+  GNC.onMerged(()=>{const b=bar();b.hidden=false;b.innerHTML='같은 매장 다른 분이 바꾼 내용과 합쳤어요. 곧 화면을 새로 고쳐요.';setTimeout(()=>{if(!document.querySelector('.sheet:not([hidden])'))location.reload()},2500)});
   access();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')access()});setInterval(()=>{if(document.visibilityState==='visible')access()},60000);
  };
+ async function team(){const own=GNC.role()==='owner',T=g('t_body'),M=g('t_msg');M.textContent='';g('tsheet').hidden=false;T.innerHTML='불러오는 중…';
+  const{data}=await GNC.staff();const me=(await GNC.session()).user.id;
+  T.innerHTML=`<div class="slines">${(data||[]).map(x=>`<div class="box" style="margin:0 0 8px;padding:12px"><b>${bh(x.email)}</b> <span class="note">${x.role==='owner'?'사장':'직원'}${x.user_id===me?' · 나':''}</span>${own&&x.user_id!==me?`<div class="btns" style="margin-top:8px"><button type="button" data-t="xfer" data-u="${x.user_id}" data-e="${bh(x.email)}">사장 넘기기</button><button type="button" data-t="rm" data-u="${x.user_id}">내보내기</button></div>`:''}</div>`).join('')}</div>`
+   +(own?`<div class="box" style="padding:12px"><b>직원 초대</b><p class="note" style="margin:4px 0 8px">링크를 카톡으로 보내면, 그 링크로 가입한 사람이 우리 매장 장부를 같이 써요. 링크는 한 번만, 7일 동안 쓸 수 있어요.</p><button type="button" class="main" data-t="inv">초대 링크 만들기</button><div id="t_link" style="margin-top:8px;word-break:break-all"></div></div>`
+   :`<div class="btns"><button type="button" data-t="leave">이 매장에서 나가기 (계정 삭제)</button></div>`)};
+ g('t_close').onclick=()=>{g('tsheet').hidden=true};
+ g('t_body').addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;const M=g('t_msg'),t=b.dataset.t;
+  if(t==='inv'){const{data,error}=await GNC.invite();if(error){M.textContent='안 됐어요: '+error.message;return}const url=location.origin+location.pathname+'?join='+data;
+   g('t_link').innerHTML=`<input readonly value="${bh(url)}" style="width:100%"><div class="btns" style="margin-top:6px"><button type="button" data-t="copy">링크 복사</button>${navigator.share?'<button type="button" data-t="share">보내기</button>':''}</div>`;g('t_link').dataset.url=url;return}
+  if(t==='copy'){try{await navigator.clipboard.writeText(g('t_link').dataset.url);M.textContent='복사했어요. 카톡에 붙여 넣어 보내 주세요.'}catch(x){g('t_link').querySelector('input').select();M.textContent='링크를 길게 눌러 복사해 주세요.'}return}
+  if(t==='share'){try{await navigator.share({title:'골드노트 직원 초대',url:g('t_link').dataset.url})}catch(x){}return}
+  if(t==='rm'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 내보내기';return}const{error}=await GNC.removeStaff(b.dataset.u);M.textContent=error?'안 됐어요: '+error.message:'내보냈어요.';team();return}
+  if(t==='xfer'){const box=b.closest('.box');if(box.querySelector('.xf'))return;box.insertAdjacentHTML('beforeend',`<div class="xf" style="margin-top:8px"><p class="note" style="margin:0 0 6px">${b.dataset.e} 님에게 사장 권한을 넘겨요. 넘기면 나는 직원이 되고, 직원 초대·열람 허락은 새 사장님만 할 수 있어요. 확인을 위해 내 비밀번호를 넣어 주세요.</p><div class="btns"><input type="password" class="xpw" placeholder="내 비밀번호" style="flex:1"><button type="button" class="main" data-t="xgo" data-u="${b.dataset.u}">넘기기</button></div></div>`);return}
+  if(t==='xgo'){const pw=b.closest('.xf').querySelector('.xpw').value;if(!pw){M.textContent='비밀번호를 넣어 주세요.';return}b.disabled=true;
+   const{error:e1}=await GNC.recheck(pw);if(e1){b.disabled=false;M.textContent='비밀번호가 맞지 않아요.';return}
+   const{error}=await GNC.transfer(b.dataset.u);if(error){b.disabled=false;M.textContent='안 됐어요: '+error.message;return}M.textContent='사장 권한을 넘겼어요. 화면을 새로 고쳐요.';setTimeout(()=>location.reload(),1500);return}
+  if(t==='leave'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 나가기 (되돌릴 수 없어요)';return}const{error}=await GNC.leave();if(error){M.textContent='안 됐어요: '+error.message;return}await GNC.signOut();location.replace(location.pathname)}
+ });
  GNC.onRecovery(()=>{recov=true;entered=true;document.body.classList.add('locked');show('new')});
  g('cgIn').addEventListener('submit',async e=>{e.preventDefault();g('ciM').textContent='확인 중…';
   const{data,error}=await GNC.signIn(g('ciE').value.trim(),g('ciP').value);
@@ -942,12 +964,19 @@ async function cloudGate(){
  g('ciFind').onclick=()=>{g('cfM').textContent='';show('find');g('cfT').focus()};g('cfBack').onclick=()=>show('in');
  g('cgFind').addEventListener('submit',async e=>{e.preventDefault();g('cfM').textContent='찾는 중…';const{data,error}=await GNC.findEmail(g('cfT').value);
   g('cfM').textContent=error?kr(error):data?'가입한 이메일: '+data+' (가운데는 가려서 보여 드려요)':'그 번호로 가입한 계정이 없어요. 번호를 다시 확인해 주세요.'});
- g('cgUp').addEventListener('submit',async e=>{e.preventDefault();const s=g('cuS').value.trim(),p=g('cuP').value,tel=g('cuT').value.replace(/[^0-9]/g,'');
+ const JOIN=(new URLSearchParams(location.search).get('join')||'').trim();
+ if(JOIN){show('up');GNC.codeOk(JOIN).then(({data})=>{g('cuJoin').hidden=false;g('cuSW').hidden=true;
+  g('cuJoin').innerHTML=data?`<b>${bh(data)}</b>에 직원으로 가입해요. 가입하면 이 매장 장부를 같이 써요.`:'초대 링크가 만료됐거나 이미 쓰였어요. 사장님께 새 링크를 받아 주세요.';if(!data)g('cuJoin').dataset.bad='1'})}
+ g('cgUp').addEventListener('submit',async e=>{e.preventDefault();const s=g('cuS').value.trim(),p=g('cuP').value,tel=g('cuT').value.replace(/[^0-9]/g,''),em=g('cuE').value.trim();
+  if(JOIN&&g('cuJoin').dataset.bad){g('cuM').textContent='초대 링크가 만료됐어요. 사장님께 새 링크를 받아 주세요.';return}
+  if(!JOIN&&s.replace(/\s/g,'').length<2){g('cuM').textContent='매장 이름을 넣어 주세요.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){g('cuM').textContent='이메일은 @ 뒤까지 전체로 넣어 주세요. 예: name@naver.com';return}
   if(tel.length<10){g('cuM').textContent='휴대폰 번호를 넣어 주세요. 아이디를 잊었을 때 찾는 데 써요.';return}
   if(p.length<8){g('cuM').textContent='비밀번호는 8자 이상으로 넣어 주세요.';return}
   if(p!==g('cuP2').value){g('cuM').textContent='두 비밀번호가 달라요.';return}
-  g('cuM').textContent='가입 중…';const{data,error}=await GNC.signUp(g('cuE').value.trim(),p,s,tel);
-  if(error){g('cuM').textContent=kr(error);return}
+  if(!JOIN){const{data:free}=await GNC.nameFree(s);if(free===false){g('cuM').textContent='이미 등록된 매장 이름이에요. 지점명을 붙여 주세요. 예: '+s+' 강남';return}}
+  g('cuM').textContent='가입 중…';const{data,error}=await GNC.signUp(em,p,JOIN?{join:JOIN,phone:tel}:{shop:s,phone:tel});
+  if(error){g('cuM').textContent=/database error/i.test(error.message||'')?(JOIN?'초대 링크가 만료됐거나 이미 쓰였어요.':'이미 등록된 매장 이름이에요. 지점명을 붙여 주세요.'):kr(error);return}
   if(data.session){enter(data.user);return}
   g('cuM').textContent='확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.';show('up')});
  g('cgNew').addEventListener('submit',async e=>{e.preventDefault();const p=g('cnP').value;
