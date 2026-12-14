@@ -21,6 +21,15 @@ drop function if exists public.gn_on_admin_edit() cascade;
 -- v2 초기 시험판 정리
 drop function if exists public.gn_owner_new_code() cascade;
 
+-- v2 표에 승인 대기 추가 (이미 만든 표도 고침)
+do $$ begin
+  if to_regclass('public.gn_staff') is not null then
+    alter table public.gn_staff add column if not exists name text not null default '';
+    alter table public.gn_staff drop constraint if exists gn_staff_role_check;
+    alter table public.gn_staff add constraint gn_staff_role_check check (role in ('owner','staff','pending'));
+  end if;
+end $$;
+
 -- 1) 표
 create table if not exists public.gn_admins (
   user_id uuid primary key references auth.users(id) on delete cascade
@@ -39,8 +48,9 @@ create table if not exists public.gn_store (
 create table if not exists public.gn_staff (
   user_id   uuid primary key references auth.users(id) on delete cascade,   -- 한 계정은 한 매장
   store_id  uuid not null references public.gn_store(id) on delete cascade,
-  role      text not null default 'staff' check (role in ('owner','staff')),
+  role      text not null default 'pending' check (role in ('owner','staff','pending')),   -- pending = 사장 승인 대기
   email     text not null default '',
+  name      text not null default '',
   joined_at timestamptz not null default now()
 );
 
@@ -95,7 +105,7 @@ $$;
 
 create or replace function public.gn_my_store() returns uuid
 language sql stable security definer set search_path = public as $$
-  select store_id from public.gn_staff where user_id = auth.uid()
+  select store_id from public.gn_staff where user_id = auth.uid() and role in ('owner','staff')   -- 승인 대기는 매장 없음
 $$;
 
 create or replace function public.gn_is_owner(s uuid) returns boolean
@@ -127,7 +137,8 @@ begin
     update public.gn_invite set used_by = new.id, used_at = now()
       where token = lower(code) and used_by is null and expires_at > now() returning store_id into s;
     if s is null then raise exception 'GN_BAD_CODE'; end if;
-    insert into public.gn_staff (user_id, store_id, role, email) values (new.id, s, 'staff', coalesce(new.email,''));
+    insert into public.gn_staff (user_id, store_id, role, email, name)
+    values (new.id, s, 'pending', coalesce(new.email,''), left(trim(coalesce(new.raw_user_meta_data->>'name','')), 40));
   elsif nm <> '' then
     if exists (select 1 from public.gn_store where name_key = public.gn_norm(nm)) then raise exception 'GN_NAME_TAKEN'; end if;
     insert into public.gn_store (name, name_key, owner) values (nm, public.gn_norm(nm), new.id) returning id into s;
@@ -183,7 +194,7 @@ create policy "store read" on public.gn_store for select to authenticated
 
 drop policy if exists "staff read" on public.gn_staff;
 create policy "staff read" on public.gn_staff for select to authenticated
-  using (store_id = public.gn_my_store() or public.gn_is_admin());
+  using (user_id = auth.uid() or store_id = public.gn_my_store() or public.gn_is_admin());
 
 drop policy if exists "store data" on public.gn_sdata;
 create policy "store data" on public.gn_sdata for all to authenticated
@@ -210,7 +221,20 @@ declare s uuid := public.gn_my_store();
 begin
   if not public.gn_is_owner(s) then raise exception 'not owner'; end if;
   if p_user = auth.uid() then raise exception 'cannot remove self'; end if;
-  delete from auth.users where id = p_user and id in (select user_id from public.gn_staff where store_id = s and role = 'staff');
+  delete from auth.users where id = p_user and id in (select user_id from public.gn_staff where store_id = s and role in ('staff','pending'));
+end $$;
+
+-- 사장: 가입 대기 직원 승인/거절 (거절하면 그 계정 삭제)
+create or replace function public.gn_owner_approve(p_user uuid, p_ok boolean) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare s uuid := public.gn_my_store();
+begin
+  if not public.gn_is_owner(s) then raise exception 'not owner'; end if;
+  if p_ok then
+    update public.gn_staff set role = 'staff' where user_id = p_user and store_id = s and role = 'pending';
+  else
+    delete from auth.users where id = p_user and id in (select user_id from public.gn_staff where store_id = s and role = 'pending');
+  end if;
 end $$;
 
 create or replace function public.gn_owner_invite() returns text
@@ -309,10 +333,10 @@ grant usage on schema public to anon, authenticated;
 revoke all on public.gn_admins, public.gn_store, public.gn_staff, public.gn_sdata, public.gn_req, public.gn_log, public.gn_invite from anon;
 grant select, insert, update, delete on public.gn_sdata to authenticated;
 grant select on public.gn_admins, public.gn_store, public.gn_staff, public.gn_req, public.gn_log, public.gn_invite to authenticated;
-revoke all on function public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
+revoke all on function public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
   public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_remove(uuid),
   public.gn_request(uuid,text), public.gn_admin_end(uuid), public.gn_find_email(text), public.gn_name_free(text), public.gn_code_ok(text) from public;
-grant execute on function public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
+grant execute on function public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
   public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_remove(uuid),
   public.gn_request(uuid,text), public.gn_admin_end(uuid) to authenticated;
 grant execute on function public.gn_find_email(text), public.gn_name_free(text), public.gn_code_ok(text) to anon, authenticated;

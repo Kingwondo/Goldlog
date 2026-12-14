@@ -84,6 +84,7 @@ async function begin(user){
  }
  const{data:me}=await sb.from('gn_staff').select('store_id,role').eq('user_id',uid).maybeSingle();
  if(!me)return{blocked:'nostore'};
+ if(me.role==='pending')return{blocked:'pending'};
  store=me.store_id;role=me.role;
  const{data:st}=await sb.from('gn_store').select('*').eq('id',store).maybeSingle();
  if(st&&st.banned)return{blocked:'ban'};
@@ -111,8 +112,9 @@ window.GNC={on:true,sb,VIEW,session,begin,signOut,isAdmin,push,flush,photoPut,ph
  answer:(id,ok)=>sb.rpc('gn_answer_req',{p_id:id,p_ok:ok}),
  revoke:id=>sb.rpc('gn_revoke_req',{p_id:id}),
  audit:()=>sb.from('gn_log').select('k,at').eq('store_id',store).eq('kind','admin_edit').order('at',{ascending:false}).limit(5),
- staff:()=>sb.from('gn_staff').select('user_id,role,email,joined_at').eq('store_id',store).order('joined_at'),
+ staff:()=>sb.from('gn_staff').select('user_id,role,email,name,joined_at').eq('store_id',store).order('joined_at'),
  invite:()=>sb.rpc('gn_owner_invite'),
+ approve:(u,ok)=>sb.rpc('gn_owner_approve',{p_user:u,p_ok:ok}),
  removeStaff:u=>sb.rpc('gn_owner_remove_staff',{p_user:u}),
  transfer:u=>sb.rpc('gn_owner_transfer',{p_user:u}),
  leave:()=>sb.rpc('gn_leave'),
