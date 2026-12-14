@@ -1,4 +1,4 @@
--- 골드노트 서버 설정 v2 (매장 단위 + 직원 계정). Supabase SQL Editor에 통째로 붙여 넣고 Run. 여러 번 실행해도 됨.
+-- 골드로그 서버 설정 v2 (매장 단위 + 직원 계정). Supabase SQL Editor에 통째로 붙여 넣고 Run. 여러 번 실행해도 됨.
 -- 원칙: 장부는 "매장" 것. 그 매장 사장·직원만 봄. 관리자(운영자)는 매장 목록·기간·정지·탈퇴만.
 --       관리자가 장부를 보려면 사장이 "열람 허락"을 눌러야 하고, 사장·관리자 누구나 "열람 취소"로 끝냄. 관리자가 고친 내역은 남음.
 
@@ -358,5 +358,5 @@ create policy "gn photos admin edit" on storage.objects for all to authenticated
   using (bucket_id = 'gn-photos' and public.gn_admin_edit(((storage.foldername(name))[1])::uuid))
   with check (bucket_id = 'gn-photos' and public.gn_admin_edit(((storage.foldername(name))[1])::uuid));
 
--- ▼ 대표님 계정을 관리자로 (골드노트에 회원가입·메일 인증 뒤, 이메일만 바꿔서 이 한 줄 실행)
+-- ▼ 대표님 계정을 관리자로 (골드로그에 회원가입·메일 인증 뒤, 이메일만 바꿔서 이 한 줄 실행)
 -- insert into public.gn_admins (user_id) select id from auth.users where email = '대표님이메일@example.com' on conflict do nothing;
