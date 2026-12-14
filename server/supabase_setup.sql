@@ -165,10 +165,12 @@ $$;
 create or replace function public.gn_on_admin_edit() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if public.gn_is_admin() and coalesce(new.store_id, old.store_id) is distinct from public.gn_my_store() then
-    insert into public.gn_log (store_id, admin, kind, k) values (coalesce(new.store_id, old.store_id), auth.uid(), 'admin_edit', coalesce(new.k, old.k));
+  if tg_op = 'DELETE' then return old; end if;   -- 매장 탈퇴로 지워질 땐 기록 안 함
+  if public.gn_is_admin() and new.store_id is distinct from public.gn_my_store()
+     and exists (select 1 from public.gn_store where id = new.store_id) then
+    insert into public.gn_log (store_id, admin, kind, k) values (new.store_id, auth.uid(), 'admin_edit', new.k);
   end if;
-  return coalesce(new, old);
+  return new;
 end $$;
 drop trigger if exists gn_on_admin_edit on public.gn_sdata;
 create trigger gn_on_admin_edit after insert or update or delete on public.gn_sdata
