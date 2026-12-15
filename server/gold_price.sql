@@ -45,12 +45,19 @@ create table if not exists public.gn_price_job(id int primary key default 1, req
 alter table public.gn_price_job enable row level security;
 revoke all on public.gn_price_job from anon, authenticated;
 insert into public.gn_price_job(id) values (1) on conflict do nothing;
+alter table public.gn_price add column if not exists d_s24 int;  -- 순금 살 때 전일 대비 (금거래소 표기 그대로)
 insert into public.gn_price(id) values ('kgx') on conflict do nothing;
 
 -- 숫자 꺼내기: 703000, "703000", "703,000" 모두 703000
 create or replace function public.gn_pn(j jsonb, k text) returns int
 language sql immutable set search_path = public as $$
   select nullif(regexp_replace(coalesce(j->>k, ''), '[^0-9.]', '', 'g'), '')::numeric::int
+$$;
+
+-- 부호 있는 숫자: "-3,000" → -3000
+create or replace function public.gn_psn(j jsonb, k text) returns int
+language sql immutable set search_path = public as $$
+  select nullif(regexp_replace(coalesce(j->>k, ''), '[^0-9.-]', '', 'g'), '')::numeric::int
 $$;
 
 -- 공시 시각 꺼내기: "2026-12-15 09:30:00", ISO, 밀리초 숫자 모두 처리. 모르면 null
@@ -70,7 +77,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare
   job record; v_code int; v_body text; v_emsg text; v_to boolean; j jsonb; o jsonb; err text; ok boolean := false;
   v_s24 int; v_b24 int; v_b18 int; v_b14 int; v_pts int; v_ptb int; v_ags int; v_agb int;
-  v_at timestamptz; v_day date; cur record; kst timestamp := now() at time zone 'Asia/Seoul';
+  v_at timestamptz; v_day date; v_d int; cur record; kst timestamp := now() at time zone 'Asia/Seoul';
   gap interval;
 begin
   select * into job from gn_price_job where id = 1 for update;
@@ -96,6 +103,7 @@ begin
           v_pts := gn_pn(o, 's_white'); v_ptb := gn_pn(o, 'p_white');
           v_ags := gn_pn(o, 's_silver'); v_agb := gn_pn(o, 'p_silver');
           v_at := gn_pdate(o ->> 'date');
+          begin v_d := gn_psn(o, 'turm_s_pure'); exception when others then v_d := null; end;
           -- 값 검사: 이상하면 저장 안 함
           if v_s24 is null or v_b24 is null or v_s24 <= 300000 or v_s24 >= 3000000
              or v_b24 >= v_s24 or v_b24 < v_s24 * 0.7
@@ -119,7 +127,7 @@ begin
       if cur.s24 is distinct from v_s24 or cur.b24 is distinct from v_b24 or cur.b18 is distinct from v_b18
          or cur.b14 is distinct from v_b14 or cur.pt_s is distinct from v_pts or cur.pt_b is distinct from v_ptb
          or cur.ag_s is distinct from v_ags or cur.ag_b is distinct from v_agb or cur.day is distinct from v_day then
-        update gn_price set day = v_day, posted_at = v_at, changed_at = now(), checked_at = now(),
+        update gn_price set day = v_day, posted_at = v_at, changed_at = now(), checked_at = now(), d_s24 = v_d,
           prev_s24 = case when cur.s24 is distinct from v_s24 then cur.s24 else cur.prev_s24 end,
           s24 = v_s24, b24 = v_b24, b18 = v_b18, b14 = v_b14, pt_s = v_pts, pt_b = v_ptb, ag_s = v_ags, ag_b = v_agb
         where id = 'kgx';
@@ -127,7 +135,7 @@ begin
           values (v_day, v_at, v_s24, v_b24, v_b18, v_b14, v_pts, v_ptb, v_ags, v_agb);
         delete from gn_price_hist where at < now() - interval '90 days';
       else
-        update gn_price set checked_at = now(), posted_at = coalesce(v_at, posted_at) where id = 'kgx';
+        update gn_price set checked_at = now(), posted_at = coalesce(v_at, posted_at), d_s24 = coalesce(v_d, d_s24) where id = 'kgx';
       end if;
     else
       update gn_price set last_error = err, error_at = now() where id = 'kgx';
