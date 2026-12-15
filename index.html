@@ -877,7 +877,7 @@ function applySrc(){const jn=ph.src==='jn';document.querySelectorAll('#psrc [dat
 $('psrc').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;ph.src=b.dataset.src==='jn'?'jn':'kgx';try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(x){}applySrc();if(ph.src==='jn'&&!num($('price').value))$('price').focus()});
 if(ph.src==='jn')applySrc();
 async function pullAuto(){if(!AUTO_ON())return;let r=null;
- try{const{data,error}=await GNC.price();if(error)throw error;r=data}catch(e){AUTO_ST.err='net';showAuto();return}
+ try{const{data,error}=await GNC.price();if(error){if(['PGRST205','PGRST106','42P01'].includes(String(error.code)))return;throw error}r=data}catch(e){AUTO_ST.err='net';showAuto();return}
  if(!r){AUTO_ST={checked:0,err:''};showAuto();return}
  const ck=Date.parse(r.checked_at)||0,ea=Date.parse(r.error_at)||0;AUTO_ST={checked:ck,err:r.last_error&&ea>ck?String(r.last_error):''};
  if(num(r.s24)){const d=String(r.day||'').split('-').map(Number),f=x=>x?Number(x).toLocaleString('ko-KR'):'';
