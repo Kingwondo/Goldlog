@@ -591,7 +591,12 @@ function drawB(){$('bitems').innerHTML=bitems.map((it,i)=>`<div class="item" dat
 <div><label for="bw${i}">중량</label><input id="bw${i}" data-f="w" inputmode="decimal" value="${esc(it.w)}"></div>
 <div><label for="bu${i}">단위</label><select id="bu${i}" data-f="u"><option value="g"${it.u==='g'?' selected':''}>g</option><option value="don"${it.u==='don'?' selected':''}>돈</option></select></div></div></div>`).join('')}
 const KGX0={day:'2026-12-9',s24:'703,000',b24:'609,000',b18:'447,700',b14:'347,200',ptS:'250,000',ptB:'202,000',agS:'8,030',agB:'6,860'};
-function kT(){try{return (GN.store().src==='common'?GN.common().k:ph.k)||KGX0}catch(e){return KGX0}}
+/* 자동 시세: 서버(gn_price)가 한국금거래소 공시를 5분마다 받아 둔 값. 직접 넣은 값이 더 나중이면 직접 넣은 값을 씀 */
+let AUTO=null,AUTO_ST={checked:0,err:''};try{AUTO=JSON.parse(window.localStorage.getItem('gn:auto:kgx')||'null')}catch(e){}
+const AUTO_ON=()=>!!(window.GNC&&GNC.on&&GNC.price);
+function kT(){try{const m=(GN.store().src==='common'?GN.common().k:ph.k)||KGX0;if(AUTO_ON()&&AUTO&&num(AUTO.s24)&&(AUTO.ms||0)>=(m.saved||0))return AUTO;return m}catch(e){return KGX0}}
+function autoBad(){if(!AUTO_ON())return '';if(AUTO_ST.err==='net')return '서버에 연결이 안 돼요';if(!AUTO_ST.checked)return '아직 자동 시세를 못 받았어요';if(Date.now()-AUTO_ST.checked>20*60e3)return '자동 수집이 멈췄어요';if(AUTO_ST.err)return '금거래소에서 값을 못 읽었어요';return ''}
+const hm=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 function isJn(){try{return ph.src==='jn'}catch(e){return false}}
 const bp=()=>num($('bprice').value)||(isJn()?0:num(kT().b24))||num($('price').value);
 function calcB(){const per=bp()/3.75,cut=Math.min(1,Math.max(0,num($('bcut').value)/100)),P={14:num($('p14').value)/100,18:num($('p18').value)/100,24:num($('p24').value)/100};
@@ -699,7 +704,7 @@ function renderBoard(){const pr=num($('price').value),loss=num($('loss').value)/
  const sellH=k==='24'?`<b>${won(num(K.s24)||pr)}</b>`:`<b class="pp">제품시세 적용</b>`,sellG=k==='24'?`g당 ${won((num(K.s24)||pr)/3.75)}`:`매장 계산 ${r100(sell)} (판매 비율 ${pct(RS(k))})`;
  const buyG=k==='24'?`g당 ${won(kb/3.75)}`:`매장 계산 ${won(Math.floor(buy/100)*100)} (매입 비율 ${pct(RB(k))})`;
  return `<div class="bc"><div class="tag"><h3>${kName(k)}</h3><div class="u">1돈 3.75g 기준</div><div class="r2"><span>판매 <small>손님이 살 때</small></span>${sellH}</div><div class="g">${sellG}</div><div class="r2"><span>매입 <small>손님이 팔 때</small></span><b>${kb?won(kb):'-'}</b></div><div class="g">${buyG}</div></div></div>`}).join('');
- $('kgxNote').innerHTML=jn?'':`한국금거래소 ${esc(K.day.replace(/-/g,'.'))} 공시 · ${K.auto?`<b>자동으로 가져온 값</b> (${esc(K.at?new Date(K.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'')} 확인)`:'<b>직접 넣은 값</b>이에요'}${K.day!==GN.dk()?' · <span style="color:#f3dca4">오늘 값으로 바꿔 주세요</span>':''}<br>백금 살 때 ${esc(K.ptS||'-')}원 · 팔 때 ${esc(K.ptB||'-')}원 &nbsp;|&nbsp; 은 살 때 ${esc(K.agS||'-')}원 · 팔 때 ${esc(K.agB||'-')}원`;
+ $('kgxNote').innerHTML=jn?'':`한국금거래소 ${esc(K.day.replace(/-/g,'.'))} 공시 · ${K.auto?`<b>자동으로 가져온 값</b>${K.at?` (공시 ${esc(hm(K.at))})`:''}${AUTO_ST.checked?` · 마지막 확인 ${esc(hm(AUTO_ST.checked))}`:''}`:`<b>직접 넣은 값</b>이에요${AUTO_ON()&&AUTO?' (자동 값보다 나중에 넣어서 이 값을 써요) <button type="button" class="x" data-auto="1">자동 시세로 돌아가기</button>':''}`}${autoBad()?` · <span style="color:#f3dca4">${esc(autoBad())}${AUTO_ST.checked?` (마지막 갱신 ${esc(hm(AUTO_ST.checked))})`:''} · 금거래소 화면과 확인해 주세요</span>`:K.day!==GN.dk()?' · <span style="color:#f3dca4">오늘 값으로 바꿔 주세요</span>':''}<br>백금 살 때 ${esc(K.ptS||'-')}원 · 팔 때 ${esc(K.ptB||'-')}원 &nbsp;|&nbsp; 은 살 때 ${esc(K.agS||'-')}원 · 팔 때 ${esc(K.agB||'-')}원`;
  $('kgxNote').hidden=jn;$('kgxBox').hidden=jn;
  if(!jn&&!$('kgxBox').open)['s24','b24','b18','b14','ptS','ptB','agS','agB'].forEach(f=>{const e=$('kx_'+f);if(e)e.value=K[f]||''});
  document.querySelectorAll('#board .r2 b:not(.pp)').forEach((el,i)=>tween(el,'b'+i,700));}
@@ -850,7 +855,7 @@ let ph={};try{ph=JSON.parse(localStorage.getItem('qprice')||'{}')}catch(e){}
 const dkey=()=>{const t=new Date();return `${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}`};
 if(ph.bv)$('bprice').value=ph.bv;if(ph.today===dkey()&&ph.v)$('price').value=ph.v;else if(ph.v){ph.prev=ph.v;ph.prevDay=ph.today;$('price').value=ph.v}
 let stale=false;
-function priceChg(){if(stale){$('chg').textContent='오늘 시세 확인 필요';$('chg').style.color='#f3dca4';return}const v=num($('price').value),pv=num(ph.prev);$('chg').textContent=pv&&v&&pv!==v?`${v>=pv?'▲':'▼'} ${Math.abs(v-pv).toLocaleString()}`:'';$('chg').style.color=v>=pv?'#ff8a7a':'#7fd1a8'}
+function priceChg(){const ab=isJn()?'':autoBad();if(stale||ab){$('chg').textContent=ab?'자동 시세 확인 필요':'오늘 시세 확인 필요';$('chg').title=ab;$('chg').style.color='#f3dca4';return}$('chg').title='';const K=isJn()?{}:kT(),v=num($('price').value),pv=num(K.auto?K.prev:ph.prev);$('chg').textContent=pv&&v&&pv!==v?`${v>=pv?'▲':'▼'} ${Math.abs(v-pv).toLocaleString()}`:'';$('chg').style.color=v>=pv?'#ff8a7a':'#7fd1a8'}
 $('bprice').addEventListener('input',()=>{if(ph.src==='jn')ph.bj=$('bprice').value;else ph.bv=$('bprice').value;try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(e){}renderB();renderBoard()});
 $('price').addEventListener('input',()=>{stale=false;if(ph.src==='jn'){ph.vj=$('price').value;ph.dj=dkey();try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(e){}priceChg();renderB();renderBoard();drawSaved();if(!$('invView').hidden)renderInv();return}if(GN.store().src==='common')GN.setCommon($('price').value);ph.v=$('price').value;ph.today=dkey();{const K=JSON.parse(JSON.stringify(kT()));K.s24=$('price').value;K.day=dkey();K.auto=false;K.saved=Date.now();if(GN.store().src==='common'){const c=GN.common();c.k=K;GN.putCommon(c)}else ph.k=K}try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(e){}priceChg();renderB();renderBoard();drawSaved();if(!$('invView').hidden)renderInv()});
 document.addEventListener('input',e=>{if(['r14s','r18s','r14b','r18b'].includes(e.target.id)){rInfo();renderB();renderBoard();if(!$('invView').hidden)renderInv()}});
@@ -871,6 +876,21 @@ function applySrc(){const jn=ph.src==='jn';document.querySelectorAll('#psrc [dat
  priceChg();render();renderB();renderBoard();drawSaved();if(!$('invView').hidden)renderInv()}
 $('psrc').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;ph.src=b.dataset.src==='jn'?'jn':'kgx';try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(x){}applySrc();if(ph.src==='jn'&&!num($('price').value))$('price').focus()});
 if(ph.src==='jn')applySrc();
+async function pullAuto(){if(!AUTO_ON())return;let r=null;
+ try{const{data,error}=await GNC.price();if(error){if(['PGRST205','PGRST106','42P01'].includes(String(error.code)))return;throw error}r=data}catch(e){AUTO_ST.err='net';showAuto();return}
+ if(!r){AUTO_ST={checked:0,err:''};showAuto();return}
+ const ck=Date.parse(r.checked_at)||0,ea=Date.parse(r.error_at)||0;AUTO_ST={checked:ck,err:r.last_error&&ea>ck?String(r.last_error):''};
+ if(num(r.s24)){const d=String(r.day||'').split('-').map(Number),f=x=>x?Number(x).toLocaleString('ko-KR'):'';
+  AUTO={day:d.length===3?d.join('-'):'',at:r.posted_at||r.changed_at,s24:f(r.s24),b24:f(r.b24),b18:f(r.b18),b14:f(r.b14),ptS:f(r.pt_s),ptB:f(r.pt_b),agS:f(r.ag_s),agB:f(r.ag_b),prev:f(r.prev_s24),auto:true,ms:Date.parse(r.changed_at)||0,src:'koreagoldx.co.kr'};
+  try{window.localStorage.setItem('gn:auto:kgx',JSON.stringify(AUTO))}catch(e){}}
+ showAuto()}
+function showAuto(){if(isJn()){priceChg();return}const K=kT(),a=document.activeElement;
+ if(K.auto&&num(K.s24)&&$('price').value!==K.s24&&a!==$('price')){$('price').value=K.s24;stale=K.day!==dkey();render();renderB();drawSaved();if(!$('invView').hidden)renderInv()}
+ else if(K.auto)stale=K.day!==dkey();
+ priceChg();renderBoard()}
+$('kgxNote').addEventListener('click',e=>{if(!e.target.closest('[data-auto]'))return;const m=GN.store().src==='common'?GN.common().k:ph.k;if(m){m.saved=0;if(GN.store().src==='common'){const c=GN.common();c.k=m;GN.putCommon(c)}else try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(x){}}showAuto()});
+$('psrc').addEventListener('click',()=>{if(ph.src!=='jn')showAuto()});
+if(AUTO_ON()){showAuto();pullAuto();setInterval(()=>{if(document.visibilityState==='visible')pullAuto()},120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullAuto()})}
 $('pasteB').onclick=()=>{const t=$('pasteT').value,g=re=>{const m=t.match(re);return m?fmtW(m[1]):''};const sell=g(/판매\s*[:：;]?\s*([\d,]+)/),buy=g(/매입\s*[:：;]?\s*([\d,]+)/),pt=g(/백금\s*[:：;]?\s*([\d,]+)/),ag=g(/은\s*[:：;]?\s*([\d,]+)/);
  if(!sell){$('pasteM').textContent='"판매: 숫자" 줄을 찾지 못했어요. 문자 전체를 붙여 넣어 주세요.';return}
  Object.assign(ph,{src:'jn',vj:sell,dj:dkey(),bj:buy||ph.bj,pt,ag});try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(x){}applySrc();

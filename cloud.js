@@ -107,6 +107,7 @@ setInterval(check,30000);
 addEventListener('online',()=>flush());
 window.GNC={on:true,sb,VIEW,session,begin,signOut,isAdmin,push,flush,photoPut,photoGet,photoDel,merge3,
  role:()=>role,store:()=>store,
+ price:()=>sb.from('gn_price').select('*').eq('id','kgx').maybeSingle(),
  onStatus:f=>{onStatus=f},onMerged:f=>{onMerged=f},
  myReq:()=>sb.from('gn_req').select('*').eq('store_id',store).in('status',['pending','approved']).order('id',{ascending:false}),
  answer:(id,ok)=>sb.rpc('gn_answer_req',{p_id:id,p_ok:ok}),
