@@ -10,7 +10,7 @@ const W=window.localStorage;
 let uid=null,store=null,role=null,timer=null,busy=false,lastSeen='',onStatus=()=>{},onMerged=()=>{};
 const VIEW=(()=>{const v=new URLSearchParams(location.search).get('view');return v&&/^[0-9a-f-]{36}$/.test(v)?v:null})();
 let EDIT=false;
-const DKEYS=['qinv','qsales','qbuys','qords','qset','qstone','qsaved','qprice','qbcut'];  // 매장 장부로 같이 쓰는 값
+const DKEYS=['qinv','qsales','qbuys','qords','qset','qstone','qsaved','qprice','qbcut','qcust'];  // 매장 장부로 같이 쓰는 값
 const sid=()=>(VIEW?'v':'s')+store.replace(/-/g,'').slice(0,12);
 const pre=()=>'gn:'+sid()+':';
 const QK=()=>'gnc:pending:'+sid(),BK=()=>'gnc:base:'+sid();
