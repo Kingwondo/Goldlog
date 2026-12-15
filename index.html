@@ -699,13 +699,14 @@ document.addEventListener('change',e=>{if(e.target.id==='ifl')renderInv()});
 function renderBoard(){const pr=num($('price').value),loss=num($('loss').value)/100,cut=Math.min(1,Math.max(0,num($('bcut').value)/100)),P={24:num($('p24').value)/100,18:num($('p18').value)/100,14:num($('p14').value)/100},jn=isJn(),K=kT();
  const r100=v=>won(Math.round(v/100)*100);
  $('board').innerHTML=['24','18','14'].map(k=>{const sell=pr*RS(k),buy=bp()*RB(k);
+ if(jn&&!pr)return `<div class="bc"><div class="tag"><h3>${kName(k)}</h3><div class="u">1돈 3.75g 기준 · 종로 도매</div><div class="r2"><span>판매</span><b class="pp">시세 없음</b></div><div class="r2"><span>매입</span><b class="pp">시세 없음</b></div><div class="g">아래에 오늘 종로 시세를 붙여 넣어 주세요</div></div></div>`;
  if(jn)return `<div class="bc"><div class="tag"><h3>${kName(k)}</h3><div class="u">1돈 3.75g 기준 · 종로 도매</div><div class="r2"><span>판매</span><b>${r100(sell)}</b></div><div class="g">g당 ${won(sell/3.75)}</div><div class="r2"><span>매입</span><b>${won(Math.floor(buy/100)*100)}</b></div><div class="g">g당 ${won(buy/3.75)}</div></div></div>`;
  const kb=num(K['b'+k]);
  const sellH=k==='24'?`<b>${won(num(K.s24)||pr)}</b>`:`<b class="pp">제품시세 적용</b>`,sellG=k==='24'?`g당 ${won((num(K.s24)||pr)/3.75)}`:`매장 계산 ${r100(sell)} (판매 비율 ${pct(RS(k))})`;
  const buyG=k==='24'?`g당 ${won(kb/3.75)}`:`매장 계산 ${won(Math.floor(buy/100)*100)} (매입 비율 ${pct(RB(k))})`;
  return `<div class="bc"><div class="tag"><h3>${kName(k)}</h3><div class="u">1돈 3.75g 기준</div><div class="r2"><span>판매 <small>손님이 살 때</small></span>${sellH}</div><div class="g">${sellG}</div><div class="r2"><span>매입 <small>손님이 팔 때</small></span><b>${kb?won(kb):'-'}</b></div><div class="g">${buyG}</div></div></div>`}).join('');
  $('kgxNote').innerHTML=jn?'':`한국금거래소 ${esc(K.day.replace(/-/g,'.'))} 공시 · ${K.auto?`<b>자동으로 가져온 값</b>${K.at?` (공시 ${esc(hm(K.at))})`:''}${AUTO_ST.checked?` · 마지막 확인 ${esc(hm(AUTO_ST.checked))}`:''}`:`<b>직접 넣은 값</b>이에요${AUTO_ON()&&AUTO?' (자동 값보다 나중에 넣어서 이 값을 써요) <button type="button" class="x" data-auto="1">자동 시세로 돌아가기</button>':''}`}${autoBad()?` · <span style="color:#f3dca4">${esc(autoBad())}${AUTO_ST.checked?` (마지막 갱신 ${esc(hm(AUTO_ST.checked))})`:''} · 금거래소 화면과 확인해 주세요</span>`:K.day!==GN.dk()?' · <span style="color:#f3dca4">오늘 값으로 바꿔 주세요</span>':''}<br>백금 살 때 ${esc(K.ptS||'-')}원 · 팔 때 ${esc(K.ptB||'-')}원 &nbsp;|&nbsp; 은 살 때 ${esc(K.agS||'-')}원 · 팔 때 ${esc(K.agB||'-')}원`;
- $('kgxNote').hidden=jn;$('kgxBox').hidden=jn;
+ $('kgxNote').hidden=jn;$('kgxBox').hidden=jn;if(jn&&!pr&&!$('pasteBox').open)$('pasteBox').open=true;
  if(!jn&&!$('kgxBox').open)['s24','b24','b18','b14','ptS','ptB','agS','agB'].forEach(f=>{const e=$('kx_'+f);if(e)e.value=K[f]||''});
  document.querySelectorAll('#board .r2 b:not(.pp)').forEach((el,i)=>tween(el,'b'+i,700));}
 function setK(k){if(GN.store().src==='common'){const c=GN.common();c.k=k;if(num(k.s24)){if(c.day!==GN.dk())c.prev=c.v;c.v=k.s24;c.day=GN.dk()}GN.putCommon(c)}else{ph.k=k;if(num(k.s24)){ph.v=k.s24;ph.today=dkey()}try{localStorage.setItem('qprice',JSON.stringify(ph))}catch(e){}}if(num(k.s24)&&!isJn()){$('price').value=k.s24;stale=false;priceChg();render();drawSaved()}renderB();renderBoard()}
