@@ -149,7 +149,8 @@ begin
   elsif nm <> '' then
     if exists (select 1 from public.gn_store where name_key = public.gn_norm(nm)) then raise exception 'GN_NAME_TAKEN'; end if;
     insert into public.gn_store (name, name_key, owner) values (nm, public.gn_norm(nm), new.id) returning id into s;
-    insert into public.gn_staff (user_id, store_id, role, email) values (new.id, s, 'owner', coalesce(new.email,''));
+    insert into public.gn_staff (user_id, store_id, role, email, name)
+    values (new.id, s, 'owner', coalesce(new.email,''), left(trim(coalesce(new.raw_user_meta_data->>'name','')), 40));
   end if;
   return new;
 end $$;

@@ -292,7 +292,7 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <form class="box" id="cgIn"><div class="row" style="margin:0"><div><label for="ciE">이메일</label><input id="ciE" type="email" autocomplete="email" placeholder="예: name@naver.com" required></div><div><label for="ciP">비밀번호</label><input id="ciP" type="password" autocomplete="current-password" required></div></div>
 <div class="btns" style="margin-top:12px"><button class="main" style="flex:1">로그인</button><button type="button" id="ciForgot">비밀번호 찾기</button><button type="button" id="ciFind">아이디 찾기</button></div><div class="gmsg" id="ciM"></div></form>
 <form class="box" id="cgUp" hidden novalidate><p class="note" id="cuJoin" hidden style="margin:0 0 10px"></p><div class="row" style="margin:0"><div id="cuSW"><label for="cuS">매장 이름 (같은 이름은 한 번만 가입돼요)</label><input id="cuS" placeholder="예: 아비오 주얼리 강남"></div><div><label for="cuE">이메일 (전체 주소)</label><input id="cuE" type="email" autocomplete="email" placeholder="예: name@naver.com" required></div></div>
-<div class="row" id="cuNW" hidden><div><label for="cuN">이름 (사장님이 보고 승인해요)</label><input id="cuN" autocomplete="name" placeholder="예: 홍길동"></div><div></div></div>
+<div class="row" id="cuNW"><div><label for="cuN" id="cuNL">이름 (매장 사람들·담당 칸에 보여요)</label><input id="cuN" autocomplete="name" placeholder="예: 홍길동"></div><div></div></div>
 <div class="row"><div><label for="cuT">휴대폰 번호 (아이디 찾기용)</label><input id="cuT" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" required></div><div></div></div>
 <div class="row"><div><label for="cuP">비밀번호 (8자 이상)</label><input id="cuP" type="password" autocomplete="new-password" required></div><div><label for="cuP2">비밀번호 한 번 더</label><input id="cuP2" type="password" autocomplete="new-password" required></div></div>
 <button class="main" style="width:100%">가입하기</button><div class="gmsg" id="cuM"></div></form>
@@ -1495,17 +1495,17 @@ async function cloudGate(){
   g('cfM').textContent=error?kr(error):data?'가입한 이메일: '+data+' (가운데는 가려서 보여 드려요)':'그 번호로 가입한 계정이 없어요. 번호를 다시 확인해 주세요.'});
  const JOIN=(new URLSearchParams(location.search).get('join')||'').trim();
  if(JOIN){show('up');GNC.codeOk(JOIN).then(({data})=>{g('cuJoin').hidden=false;g('cuSW').hidden=true;
-  g('cuNW').hidden=!data;g('cuJoin').innerHTML=data?`<b>${bh(data)}</b>에 직원으로 가입 신청해요. 사장님이 승인하면 이 매장 장부를 같이 써요.`:'초대 링크가 만료됐거나 이미 쓰였어요. 사장님께 새 링크를 받아 주세요.';if(!data)g('cuJoin').dataset.bad='1'})}
+  g('cuNW').hidden=!data;g('cuNL').textContent='이름 (사장님이 보고 승인해요)';g('cuJoin').innerHTML=data?`<b>${bh(data)}</b>에 직원으로 가입 신청해요. 사장님이 승인하면 이 매장 장부를 같이 써요.`:'초대 링크가 만료됐거나 이미 쓰였어요. 사장님께 새 링크를 받아 주세요.';if(!data)g('cuJoin').dataset.bad='1'})}
  g('cgUp').addEventListener('submit',async e=>{e.preventDefault();const s=g('cuS').value.trim(),p=g('cuP').value,tel=g('cuT').value.replace(/[^0-9]/g,''),em=g('cuE').value.trim();
   if(JOIN&&g('cuJoin').dataset.bad){g('cuM').textContent='초대 링크가 만료됐어요. 사장님께 새 링크를 받아 주세요.';return}
-  if(JOIN&&g('cuN').value.trim().length<1){g('cuM').textContent='이름을 넣어 주세요. 사장님이 보고 승인해요.';return}
+  if(g('cuN').value.trim().length<1){g('cuM').textContent=JOIN?'이름을 넣어 주세요. 사장님이 보고 승인해요.':'이름을 넣어 주세요.';return}
   if(!JOIN&&s.replace(/\s/g,'').length<2){g('cuM').textContent='매장 이름을 넣어 주세요.';return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){g('cuM').textContent='이메일은 @ 뒤까지 전체로 넣어 주세요. 예: name@naver.com';return}
   if(tel.length<10){g('cuM').textContent='휴대폰 번호를 넣어 주세요. 아이디를 잊었을 때 찾는 데 써요.';return}
   if(p.length<8){g('cuM').textContent='비밀번호는 8자 이상으로 넣어 주세요.';return}
   if(p!==g('cuP2').value){g('cuM').textContent='두 비밀번호가 달라요.';return}
   if(!JOIN){const{data:free}=await GNC.nameFree(s);if(free===false){g('cuM').textContent='이미 등록된 매장 이름이에요. 지점명을 붙여 주세요. 예: '+s+' 강남';return}}
-  g('cuM').textContent='가입 중…';const{data,error}=await GNC.signUp(em,p,JOIN?{join:JOIN,phone:tel,name:g('cuN').value.trim()}:{shop:s,phone:tel});
+  g('cuM').textContent='가입 중…';const{data,error}=await GNC.signUp(em,p,JOIN?{join:JOIN,phone:tel,name:g('cuN').value.trim()}:{shop:s,phone:tel,name:g('cuN').value.trim()});
   if(error){g('cuM').textContent=/database error/i.test(error.message||'')?(JOIN?'초대 링크가 만료됐거나 이미 쓰였어요.':'이미 등록된 매장 이름이에요. 지점명을 붙여 주세요.'):kr(error);return}
   if(data.session){enter(data.user);return}
   g('cuM').textContent=(JOIN?'신청했어요. ':'')+'확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.'+(JOIN?'':' 새 매장은 골드로그 운영자가 승인한 뒤부터 쓸 수 있어요.');show('up')});
