@@ -17,6 +17,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}.row{display:
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.stats span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut)}.stats b{color:var(--tx)}
 .mem h2{font-size:17px;margin:0;font-weight:600}.mem .em{color:var(--mut);font-size:14px;word-break:break-all}
 .tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-left:6px;border:1px solid var(--line);color:var(--gold);vertical-align:2px}
+.tag.wait{color:#1a140a;background:var(--gold);border-color:var(--gold)}.box.mem.wait{border-color:var(--gold)}
 .tag.bad{color:var(--red);border-color:rgba(224,122,106,.6)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts input[type=date]{padding:7px 10px}
 .acc{margin-top:10px;font-size:14px;color:var(--mut)}.acc a{color:var(--gold)}
@@ -44,21 +45,24 @@ async function start(){const{data:{session}}=await sb.auth.getSession();if(!sess
  ME=session.user.id;$('login').hidden=true;$('panel').hidden=false;load()}
 async function load(){const[m,a,f]=await Promise.all([sb.from('gn_store').select('*').order('created_at',{ascending:false}),sb.from('gn_req').select('*').order('id',{ascending:false}),sb.from('gn_staff').select('store_id,role,email')]);
  const F=f.data||[];
- M=(m.data||[]).map(x=>({...x,user_id:x.id,shop:x.name,email:(F.find(y=>y.store_id===x.id&&y.role==='owner')||{}).email||'(사장 없음)',n:F.filter(y=>y.store_id===x.id).length}));A=(a.data||[]).map(r=>({...r,member:r.store_id}));draw()}
-function state(x){if(x.banned)return['정지','bad'];if(x.until&&new Date(x.until)<new Date())return['기간 끝','bad'];return['사용 중','']}
+ M=(m.data||[]).sort((p,q)=>(p.approved===false?0:1)-(q.approved===false?0:1)).map(x=>({...x,user_id:x.id,shop:x.name,email:(F.find(y=>y.store_id===x.id&&y.role==='owner')||{}).email||'(사장 없음)',n:F.filter(y=>y.store_id===x.id).length}));A=(a.data||[]).map(r=>({...r,member:r.store_id}));draw()}
+function state(x){if(x.approved===false)return['승인 대기','wait'];if(x.banned)return['정지','bad'];if(x.until&&new Date(x.until)<new Date())return['기간 끝','bad'];return['사용 중','']}
 function draw(){const q=$('q').value.trim().toLowerCase(),now=new Date();
  const live=M.filter(x=>state(x)[0]==='사용 중').length;
- $('stats').innerHTML=`<span>전체 <b>${M.length}</b></span><span>사용 중 <b>${live}</b></span><span>정지·만료 <b>${M.length-live}</b></span>`;
+ const wait=M.filter(x=>x.approved===false).length;
+ $('stats').innerHTML=`<span>전체 <b>${M.length}</b></span>${wait?`<span style="border-color:var(--gold);color:var(--gold)">승인 대기 <b>${wait}</b></span>`:''}<span>사용 중 <b>${live}</b></span><span>정지·만료 <b>${M.length-live-wait}</b></span>`;
  $('list').innerHTML=M.filter(x=>!q||(x.shop+' '+x.email).toLowerCase().includes(q)).map(x=>{const[s,c]=state(x);
   const ac=A.find(r=>r.member===x.user_id&&(r.status==='pending'||r.status==='approved'));
   const accTxt=!ac?'':ac.status==='pending'?`열람 요청 보냄 (${dt(ac.requested_at)}) · 회원 허락 기다리는 중 <button data-a="end">요청 취소</button>`:`열람 허락됨 (${dt(ac.answered_at)}) · <a href="index.html?view=${x.user_id}">회원 화면 열기 (보고 고치기)</a> <button data-a="end">열람 취소</button>`;
-  return `<div class="box mem" data-id="${x.user_id}"><h2>${esc(x.shop||'(이름 없음)')}<span class="tag ${c}">${s}</span></h2><div class="em">사장 ${esc(x.email)} · 사람 ${x.n}명 · 가입 ${d(x.created_at)} · 기간 ${x.until?d(x.until)+'까지':'무제한'}</div>
+  return `<div class="box mem ${c==='wait'?'wait':''}" data-id="${x.user_id}"><h2>${esc(x.shop||'(이름 없음)')}<span class="tag ${c}">${s}</span></h2><div class="em">사장 ${esc(x.email)} · 사람 ${x.n}명 · 가입 ${d(x.created_at)} · 기간 ${x.until?d(x.until)+'까지':'무제한'}</div>
+  ${c==='wait'?'<div class="acts"><button class="main" data-a="ok">가입 승인</button><span class="em" style="align-self:center">승인 전에는 이 매장이 앱을 쓸 수 없어요. 모르는 가입이면 탈퇴를 누르세요.</span></div>':''}
   <div class="acts"><input type="date" data-f="until" value="${x.until?ymd(x.until):''}" aria-label="사용 기한"><button data-a="until">기한 저장</button><button data-a="unlim">무제한</button>
   <button data-a="ban" class="${x.banned?'':'red'}">${x.banned?'정지 풀기':'정지'}</button><button data-a="req">열람 요청</button><button data-a="del" class="red">탈퇴</button></div>
   <div class="acc">${accTxt}</div></div>`}).join('')||'<p class="m">매장이 없어요.</p>'}
 $('q').oninput=draw;
 $('list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const box=b.closest('[data-id]'),id=box.dataset.id,x=M.find(m=>m.user_id===id),a=b.dataset.a,acc=box.querySelector('.acc');let r;
  if(a==='until'){const v=box.querySelector('[data-f=until]').value;if(!v){acc.textContent='날짜를 먼저 고르세요.';return}r=await sb.rpc('gn_admin_set',{p_store:id,p_until:new Date(v+'T23:59:59').toISOString(),p_unlimited:false,p_banned:null})}
+ if(a==='ok')r=await sb.rpc('gn_admin_approve',{p_store:id});
  if(a==='unlim')r=await sb.rpc('gn_admin_set',{p_store:id,p_until:null,p_unlimited:true,p_banned:null});
  if(a==='ban')r=await sb.rpc('gn_admin_set',{p_store:id,p_until:null,p_unlimited:false,p_banned:!x.banned});
  if(a==='req'){if(!box.querySelector('.rq')){acc.innerHTML=`<div class="rq row" style="margin-top:6px"><div><label>사유 (회원에게 보여요)</label><input data-f="rs" placeholder="예: 재고 화면 오류 문의 확인"></div><div style="flex:0"><button class="main" data-a="send">요청 보내기</button></div></div>`}return}
