@@ -149,7 +149,8 @@ begin
   elsif nm <> '' then
     if exists (select 1 from public.gn_store where name_key = public.gn_norm(nm)) then raise exception 'GN_NAME_TAKEN'; end if;
     insert into public.gn_store (name, name_key, owner) values (nm, public.gn_norm(nm), new.id) returning id into s;
-    insert into public.gn_staff (user_id, store_id, role, email) values (new.id, s, 'owner', coalesce(new.email,''));
+    insert into public.gn_staff (user_id, store_id, role, email, name)
+    values (new.id, s, 'owner', coalesce(new.email,''), left(trim(coalesce(new.raw_user_meta_data->>'name','')), 40));
   end if;
   return new;
 end $$;
@@ -256,6 +257,17 @@ begin
   return t;
 end $$;
 
+-- 매장 사람 표시 이름 바꾸기: 본인은 자기 이름, 사장은 우리 매장 누구든
+create or replace function public.gn_set_name(p_user uuid, p_name text) returns void
+language plpgsql security definer set search_path = public as $$
+declare s uuid := public.gn_my_store();
+begin
+  if s is null then raise exception 'no store'; end if;
+  if p_user <> auth.uid() and not public.gn_is_owner(s) then raise exception 'not owner'; end if;
+  update public.gn_staff set name = left(trim(coalesce(p_name,'')), 40) where user_id = p_user and store_id = s;
+  if not found then raise exception 'not in this store'; end if;
+end $$;
+
 -- 사장 넘기기: 같은 매장 직원에게만. 기존 사장은 직원으로 남음. 기록 남김.
 create or replace function public.gn_owner_transfer(p_user uuid) returns void
 language plpgsql security definer set search_path = public as $$
@@ -351,10 +363,10 @@ grant usage on schema public to anon, authenticated;
 revoke all on public.gn_admins, public.gn_store, public.gn_staff, public.gn_sdata, public.gn_req, public.gn_log, public.gn_invite from anon;
 grant select, insert, update, delete on public.gn_sdata to authenticated;
 grant select on public.gn_admins, public.gn_store, public.gn_staff, public.gn_req, public.gn_log, public.gn_invite to authenticated;
-revoke all on function public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
+revoke all on function public.gn_set_name(uuid,text), public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
   public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_approve(uuid), public.gn_admin_remove(uuid),
   public.gn_request(uuid,text), public.gn_admin_end(uuid), public.gn_find_email(text), public.gn_name_free(text), public.gn_code_ok(text) from public;
-grant execute on function public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
+grant execute on function public.gn_set_name(uuid,text), public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
   public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_approve(uuid), public.gn_admin_remove(uuid),
   public.gn_request(uuid,text), public.gn_admin_end(uuid) to authenticated;
 grant execute on function public.gn_find_email(text), public.gn_name_free(text), public.gn_code_ok(text) to anon, authenticated;
