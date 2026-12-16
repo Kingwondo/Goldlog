@@ -1254,7 +1254,7 @@ $('imsg').addEventListener('click',e=>{if(e.target.id!=='iundo'||!lastImp.length
 let evs=[];try{evs=JSON.parse(localStorage.getItem('qevt')||'[]')}catch(e){}if(!Array.isArray(evs))evs=[];
 const keepEv=()=>{try{localStorage.setItem('qevt',JSON.stringify(evs));return true}catch(e){return false}};
 const EVK={talk:'상담',resv:'방문 예약',plan:'일정'};
-const staffList=()=>[...new Set([...ords.map(x=>x.staff),...sales.map(x=>x.staff),...evs.map(x=>x.staff)].filter(Boolean))];
+const staffList=()=>[...new Set([...(window.GN_TEAM||[]),...ords.map(x=>x.staff),...sales.map(x=>x.staff),...evs.map(x=>x.staff)].filter(Boolean))];
 function staffDL(){$('stafflist').innerHTML=staffList().map(v=>`<option value="${esc(v)}"></option>`).join('')}
 let eEdit=null,eDelArm=false;
 function openEv(x,pre){eEdit=x||null;eDelArm=false;const v=x||pre||{};$('esTitle').textContent=x?EVK[x.kind]:'상담·예약·일정';$('e_msg').textContent='';custDL();staffDL();
@@ -1456,17 +1456,20 @@ async function cloudGate(){
   const sy=document.createElement('small');sy.id='gnSync';g('gnStore').append(sy);
   GNC.onStatus(s=>{sy.textContent=s==='ok'?' · 저장됨':s==='off'?' · 인터넷 꺼짐':' · 저장 대기'});
   if(info.until&&new Date(info.until)-Date.now()<7*864e5){bar().dataset.keep=`사용 기간이 <b>${fmtD(info.until)}</b>까지예요. 연장은 골드로그 운영자에게 문의해 주세요.`}
-  const tb=document.createElement('button');tb.type='button';tb.className='x';tb.id='gnTeam';tb.textContent='매장 사람들';out.before(tb);tb.onclick=team;
+  const tb=document.createElement('button');tb.type='button';tb.className='x';tb.id='gnTeam';tb.textContent='매장 사람들';out.before(tb);tb.onclick=team;loadTeam();
   GNC.onMerged(()=>{const b=bar();b.hidden=false;b.innerHTML='같은 매장 다른 분이 바꾼 내용과 합쳤어요. 곧 화면을 새로 고쳐요.';setTimeout(()=>{if(!document.querySelector('.sheet:not([hidden])'))location.reload()},2500)});
   access();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')access()});setInterval(()=>{if(document.visibilityState==='visible')access()},60000);
  };
+ async function loadTeam(){try{const{data}=await GNC.staff();window.GN_TEAM=(data||[]).filter(x=>x.role!=='pending'&&x.name).map(x=>x.name)}catch(e){}}
  async function team(){const own=GNC.role()==='owner',T=g('t_body'),M=g('t_msg');M.textContent='';g('tsheet').hidden=false;T.innerHTML='불러오는 중…';
   const{data}=await GNC.staff();const me=(await GNC.session()).user.id;
-  T.innerHTML=`<div class="slines">${(data||[]).map(x=>`<div class="box" style="margin:0 0 8px;padding:12px"><b>${bh(x.name||x.email)}</b> ${x.name?`<span class="note">${bh(x.email)}</span> `:''}<span class="note">${x.role==='owner'?'사장':x.role==='pending'?'<b style="color:#e6c987">승인 대기</b>':'직원'}${x.user_id===me?' · 나':''}</span>${own&&x.role==='pending'?`<div class="btns" style="margin-top:8px"><button type="button" class="main" data-t="ok" data-u="${x.user_id}">승인</button><button type="button" data-t="no" data-u="${x.user_id}">거절</button></div>`:''}${own&&x.user_id!==me&&x.role!=='pending'?`<div class="btns" style="margin-top:8px"><button type="button" data-t="xfer" data-u="${x.user_id}" data-e="${bh(x.email)}">사장 넘기기</button><button type="button" data-t="rm" data-u="${x.user_id}">내보내기</button></div>`:''}</div>`).join('')}</div>`
+  T.innerHTML=`<div class="slines">${(data||[]).map(x=>`<div class="box" style="margin:0 0 8px;padding:12px"><b>${bh(x.name||x.email)}</b> ${x.name?`<span class="note">${bh(x.email)}</span> `:''}<span class="note">${x.role==='owner'?'사장':x.role==='pending'?'<b style="color:#e6c987">승인 대기</b>':'직원'}${x.user_id===me?' · 나':''}</span>${x.role!=='pending'&&(own||x.user_id===me)?` <button type="button" data-t="nm" data-u="${x.user_id}" data-n="${bh(x.name||'')}" style="padding:2px 10px;font-size:13px">${x.name?'이름 바꾸기':'이름 넣기'}</button>`:''}${own&&x.role==='pending'?`<div class="btns" style="margin-top:8px"><button type="button" class="main" data-t="ok" data-u="${x.user_id}">승인</button><button type="button" data-t="no" data-u="${x.user_id}">거절</button></div>`:''}${own&&x.user_id!==me&&x.role!=='pending'?`<div class="btns" style="margin-top:8px"><button type="button" data-t="xfer" data-u="${x.user_id}" data-e="${bh(x.email)}">사장 넘기기</button><button type="button" data-t="rm" data-u="${x.user_id}">내보내기</button></div>`:''}</div>`).join('')}</div>`
    +(own?`<div class="box" style="padding:12px"><b>직원 초대</b><p class="note" style="margin:4px 0 8px">링크를 카톡으로 보내면, 그 링크로 가입한 사람이 우리 매장 장부를 같이 써요. 링크로 가입하면 여기서 사장님이 승인해야 들어와요. 링크는 한 번만, 7일 동안 쓸 수 있어요.</p><button type="button" class="main" data-t="inv">초대 링크 만들기</button><div id="t_link" style="margin-top:8px;word-break:break-all"></div></div>`
    :`<div class="btns"><button type="button" data-t="leave">이 매장에서 나가기 (계정 삭제)</button></div>`)};
  g('t_close').onclick=()=>{g('tsheet').hidden=true};
  g('t_body').addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b)return;const M=g('t_msg'),t=b.dataset.t;
+  if(t==='nm'){const box=b.closest('.box');if(box.querySelector('.nmf'))return;box.insertAdjacentHTML('beforeend',`<div class="nmf btns" style="margin-top:8px"><input class="nmi" maxlength="40" placeholder="예: 김실장" value="${b.dataset.n}" style="flex:1"><button type="button" class="main" data-t="nmgo" data-u="${b.dataset.u}">저장</button></div>`);box.querySelector('.nmi').focus();return}
+  if(t==='nmgo'){const v=b.closest('.nmf').querySelector('.nmi').value.trim();b.disabled=true;const{error}=await GNC.setName(b.dataset.u,v);if(error){b.disabled=false;M.textContent='안 됐어요: '+error.message;return}await team();await loadTeam();M.textContent=v?'이름을 바꿨어요. 판매·주문 담당 칸에서 골라 쓸 수 있어요.':'이름을 지웠어요.';return}
   if(t==='inv'){const{data,error}=await GNC.invite();if(error){M.textContent='안 됐어요: '+error.message;return}const url=location.origin+location.pathname+'?join='+data;
    g('t_link').innerHTML=`<input readonly value="${bh(url)}" style="width:100%"><div class="btns" style="margin-top:6px"><button type="button" data-t="copy">링크 복사</button>${navigator.share?'<button type="button" data-t="share">보내기</button>':''}</div>`;g('t_link').dataset.url=url;return}
   if(t==='copy'){try{await navigator.clipboard.writeText(g('t_link').dataset.url);M.textContent='복사했어요. 카톡에 붙여 넣어 보내 주세요.'}catch(x){g('t_link').querySelector('input').select();M.textContent='링크를 길게 눌러 복사해 주세요.'}return}

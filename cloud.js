@@ -116,6 +116,7 @@ window.GNC={on:true,sb,VIEW,session,begin,signOut,isAdmin,push,flush,photoPut,ph
  audit:()=>sb.from('gn_log').select('k,at').eq('store_id',store).eq('kind','admin_edit').order('at',{ascending:false}).limit(5),
  staff:()=>sb.from('gn_staff').select('user_id,role,email,name,joined_at').eq('store_id',store).order('joined_at'),
  invite:()=>sb.rpc('gn_owner_invite'),
+ setName:(u,n)=>sb.rpc('gn_set_name',{p_user:u,p_name:n}),
  approve:(u,ok)=>sb.rpc('gn_owner_approve',{p_user:u,p_ok:ok}),
  removeStaff:u=>sb.rpc('gn_owner_remove_staff',{p_user:u}),
  transfer:u=>sb.rpc('gn_owner_transfer',{p_user:u}),
