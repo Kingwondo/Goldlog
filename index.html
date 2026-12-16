@@ -358,7 +358,7 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <div class="btns"><button class="main" id="copy">카톡용 글 복사</button><button id="save">견적 저장</button><button id="sellNow">판매 확정</button><button id="ordNow" type="button">주문 접수</button><button id="reset">새 견적</button></div>
 <div class="msg" id="msg"></div>
 <div class="row" style="margin-top:10px"><div><label for="q_cust">견적 손님 (선택)</label><input id="q_cust" list="custlist" autocomplete="off" placeholder="이름 · 010-0000-0000"></div><div><label for="q_staff">상담자 (선택)</label><input id="q_staff" list="stafflist" autocomplete="off"></div></div>
-<div class="box" style="margin-top:14px"><h2>저장한 견적 · 오늘 시세로 다시 계산</h2><div id="saved"></div>
+<div class="box" style="margin-top:14px"><h2>저장한 견적 · 오늘 시세로 다시 계산</h2><div class="row" id="svf" style="margin:0 0 8px"><div><label for="sv_q">찾기 (견적·손님)</label><input id="sv_q" autocomplete="off"></div><div><label for="sv_s">상담자</label><select id="sv_s"><option value="">전체</option></select></div></div><div class="row" style="margin:0 0 8px"><div><label for="sv_d1">견적일 부터</label><input id="sv_d1" type="date"></div><div><label for="sv_d2">까지</label><input id="sv_d2" type="date"></div></div><div id="saved"></div>
 <p class="note">시세만 바꾸면 저장한 견적이 전부 새 금액으로 바뀌어요. 이 기기에만 저장되고, 손님을 넣으면 손님 기록에도 남아요.</p></div>
 </div>
 </div>
@@ -465,7 +465,7 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <div class="ihead"><div><h1>손님</h1><p class="lead" style="margin:0">연락처·생일·결혼기념일·어디서 왔는지와 산 것·주문·남은 잔금을 한 곳에서 봐요.</p></div><button class="main" id="unew" type="button">+ 손님 등록</button></div>
 <div class="stats" id="ustats"></div>
 <div id="uAlert"></div>
-<div class="ifbar"><div><label for="uq">검색 (이름·번호·메모)</label><input id="uq" type="search" autocomplete="off"></div></div>
+<div class="ifbar"><div><label for="uq">검색 (이름·번호·메모)</label><input id="uq" type="search" autocomplete="off"></div><div><label for="uview">보기</label><select id="uview"><option value="list">손님 목록</option><option value="birth">생일 (기간)</option><option value="wed">결혼기념일 (기간)</option><option value="ref">소개자 · 소개 건수</option><option value="talk">상담 기록</option></select></div></div><div class="row" id="uvf" hidden style="margin:8px 0 0"><div><label for="ud1">부터</label><input id="ud1" type="date"></div><div><label for="ud2">까지</label><input id="ud2" type="date"></div></div><div class="row" id="utf" hidden style="margin:8px 0 0"><div><label for="ut_s">상담자</label><select id="ut_s"><option value="">전체</option></select></div><div class="row" style="margin:0"><div><label for="ut_h">상담 방법</label><select id="ut_h"><option value="">전체</option><option>매장 방문</option><option>전화</option><option>카톡</option><option>인스타 DM</option><option>기타</option></select></div><div><label for="ut_p">상담 장소</label><select id="ut_p"><option value="">전체</option></select></div></div></div>
 <div class="chips" id="usrc"></div>
 <div id="ulist"></div>
 <details class="box" style="margin-top:18px"><summary>엑셀 백업</summary><div class="btns" style="margin-top:12px"><button id="uexf" type="button">손님 목록 엑셀 파일 받기</button><button id="uexp" type="button">손님 목록 엑셀로 복사</button></div><div class="msg" id="umsg"></div></details>
@@ -478,7 +478,7 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <div class="row"><div><label for="u_rs">반지 호수 (선택)</label><input id="u_rs" autocomplete="off" placeholder="예: 11호, 커플 11·17호"></div><div><label for="u_sp">배우자·짝 (선택)</label><input id="u_sp" autocomplete="off" placeholder="이름 · 번호"></div></div>
 <p class="sgrp">어디서 알고 왔나요</p>
 <div class="chips" id="u_src"></div>
-<div><label for="u_ref">소개해 준 사람 (선택)</label><input id="u_ref" autocomplete="off" placeholder="예: 김OO 님 소개"></div>
+<div><label for="u_ref">소개해 준 사람 (선택)</label><input id="u_ref" list="custlist" autocomplete="off" placeholder="예: 김OO 님 소개"></div><div class="row"><div><label for="u_cls">고객구분 (선택)</label><input id="u_cls" list="clslist" autocomplete="off" placeholder="예: 예물, 일반, 도매"><datalist id="clslist"></datalist></div><div><label for="u_gr">등급 (선택)</label><input id="u_gr" list="grlist" autocomplete="off" placeholder="예: VIP, 단골"><datalist id="grlist"></datalist></div></div><div><label for="u_staff">담당자 (선택)</label><input id="u_staff" list="stafflist" autocomplete="off"></div>
 <div><label for="u_memo">메모</label><textarea id="u_memo" rows="2" style="width:100%" placeholder="예: 옐로골드 좋아함, 다음 달 프러포즈"></textarea></div>
 <div id="u_hist"></div>
 <div class="sfoot"><div class="btns"><button class="main" id="u_save" type="button">저장</button><button id="u_ord" type="button" hidden>+ 주문·수리 접수</button><button id="u_ev" type="button" hidden>+ 상담·예약</button><button id="u_call" type="button" hidden>전화</button><button id="u_sms" type="button" hidden>문자</button><button id="u_greet" type="button" hidden>축하 문구 복사</button><button class="x" id="u_del" type="button" hidden>삭제</button></div><div class="msg" id="u_msg"></div></div>
@@ -526,7 +526,7 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <div id="e_cw"><label for="e_cust">손님 (이름 · 번호)</label><input id="e_cust" list="custlist" autocomplete="off" placeholder="이름 · 010-0000-0000"></div>
 <div class="row" style="margin-top:10px"><div><label for="e_d" id="e_dl">날짜</label><input id="e_d" type="date"></div><div><label for="e_t">시간 (선택)</label><input id="e_t" type="time"></div></div>
 <div class="row" id="e_itw"><div><label for="e_item">상담 품목</label><input id="e_item" autocomplete="off" placeholder="예: 커플링, 랩다이아 목걸이"></div><div><label for="e_how">상담 방법</label><select id="e_how"><option value="">선택 안 함</option><option>매장 방문</option><option>전화</option><option>카톡</option><option>인스타 DM</option><option>기타</option></select></div></div>
-<div class="row"><div><label for="e_staff">담당</label><input id="e_staff" list="stafflist" autocomplete="off" placeholder="직원 이름"><datalist id="stafflist"></datalist></div><div></div></div>
+<div class="row"><div><label for="e_staff">담당</label><input id="e_staff" list="stafflist" autocomplete="off" placeholder="직원 이름"><datalist id="stafflist"></datalist></div><div id="e_plw"><label for="e_place">상담 장소 (선택)</label><input id="e_place" list="placelist" autocomplete="off" placeholder="예: 본점, 웨딩홀, 손님 집"><datalist id="placelist"></datalist></div></div>
 <div><label for="e_memo">내용</label><textarea id="e_memo" rows="4" style="width:100%" placeholder="예: 14K 랩다이아 버클 60만원 안내, 와이어 줄 7만원"></textarea></div>
 <label class="chk"><input type="checkbox" id="e_done"> 끝남 (오늘 할 일에서 빠져요)</label>
 <div class="sfoot"><div class="btns"><button class="main" id="e_save" type="button">저장</button><button class="x" id="e_del" type="button" hidden>삭제</button></div><div class="msg" id="e_msg"></div></div>
@@ -683,10 +683,12 @@ const keep=()=>{try{localStorage.setItem('qsaved',JSON.stringify(saved));return 
 function drawSaved(){
  if(!saved.length){$('saved').innerHTML='<p class="note">아직 저장한 견적이 없어요.</p>';return}
  const price=num($('price').value);
- $('saved').innerHTML=saved.map((q,i)=>{const now=calc(q.items).total,diff=now-q.total;
+ svFill();const fq=$('sv_q').value.trim().toLowerCase(),fs=$('sv_s').value,d1=$('sv_d1').value,d2=$('sv_d2').value,shown=saved.map((q,i)=>[q,i]).filter(([q])=>{const d=q.at?locD(new Date(q.at)):'';return (!fs||(q.staff||'')===fs)&&(!fq||[q.label,q.cust].join(' ').toLowerCase().includes(fq))&&((!d1&&!d2)||(d&&(!d1||d>=d1)&&(!d2||d<=d2)))});
+ if(!shown.length){$('saved').innerHTML='<p class="note">찾는 견적이 없어요.</p>';return}
+ $('saved').innerHTML=shown.map(([q,i])=>{const now=calc(q.items).total,diff=now-q.total;
   return `<div class="sv"><div><div>${esc(q.label)}</div><div class="d">${q.cust?esc(q.cust.split(' · ')[0])+' · ':''}${q.staff?esc(q.staff)+' · ':''}${esc(q.date)} · 그때 1돈 ${won(q.price)} → ${won(q.total)}</div></div><div class="p">${won(now)}<div class="d ${diff>0?'up':diff<0?'dn':''}">${diff?(diff>0?'+':'')+won(diff):'변동 없음'}</div></div><span><button class="x" data-open="${i}">열기</button><button class="x" data-rm="${i}" aria-label="지우기">✕</button></span></div>`}).join('');
 }
-$('save').onclick=()=>{const t=new Date(),label=(items[0]?.name||'견적')+(items.length>1?` 외 ${items.length-1}개`:'');const qc=custEnsure($('q_cust').value);saved.unshift({label,date:`${t.getMonth()+1}/${t.getDate()}`,price:num($('price').value),total:calc().total,items:JSON.parse(JSON.stringify(items)),cust:qc?cLabel(qc):'',custId:qc?qc.id:'',staff:$('q_staff').value.trim()});saved=saved.slice(0,50);const ok=keep();drawSaved();if(ok)$('msg').textContent='저장했어요. 시세가 바뀌면 아래에서 새 금액을 볼 수 있어요.'};
+$('save').onclick=()=>{const t=new Date(),label=(items[0]?.name||'견적')+(items.length>1?` 외 ${items.length-1}개`:'');const qc=custEnsure($('q_cust').value);saved.unshift({label,at:t.toISOString(),date:`${t.getMonth()+1}/${t.getDate()}`,price:num($('price').value),total:calc().total,items:JSON.parse(JSON.stringify(items)),cust:qc?cLabel(qc):'',custId:qc?qc.id:'',staff:$('q_staff').value.trim()});saved=saved.slice(0,50);const ok=keep();drawSaved();if(ok)$('msg').textContent='저장했어요. 시세가 바뀌면 아래에서 새 금액을 볼 수 있어요.'};
 document.addEventListener('click',e=>{const o=e.target.dataset.open,r=e.target.dataset.rm;if(o!=null){items=JSON.parse(JSON.stringify(saved[+o].items));drawItems();render();window.scrollTo({top:0,behavior:'smooth'})}if(r!=null){saved.splice(+r,1);keep();drawSaved()}});
 $('reset').onclick=()=>{items=[blank()];drawItems();render();$('msg').textContent='새 견적을 시작했어요.'};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('msg').textContent='복사했어요. 카톡에 붙여 넣으세요.'}catch(e){$('msg').textContent='복사가 막혔어요. 카드를 캡처해서 보내 주세요.'}};
@@ -1002,7 +1004,7 @@ function annList(days){const out=[];custs.forEach(c=>{[['birth','생일'],['wed'
 const annTxt=d=>d===0?'오늘':d===1?'내일':`${d}일 뒤`;
 function greetText(c,k){const shop=$('shop').value||GN.store().name;return k==='wed'?`${c.name} 님, 결혼기념일 축하드려요. 늘 행복한 날 되세요. - ${shop}`:`${c.name} 님, 생일 축하드려요. 기분 좋은 하루 보내세요. - ${shop}`}
 let uSrc='전체';
-function renderCust(){const q=$('uq').value.trim().toLowerCase(),qd=telD(q);
+function renderCust(){const q=$('uq').value.trim().toLowerCase(),qd=telD(q);if(uViewDraw(q,qd))return;
  const n=new Date(),newMo=custs.filter(c=>{const d=new Date(c.at);return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()}).length,ann=annList(7),left=ordsA().filter(x=>x.stage!=='done').reduce((s,x)=>s+oLeft(x),0);
  $('ustats').innerHTML=`<div><span>손님</span><b>${custs.length}명</b></div><div><span>이번 달 새 손님</span><b>${newMo}명</b></div><div><span>7일 안 생일·기념일</span><b>${ann.length}건</b></div><div><span>받을 잔금 (주문·수리)</span><b>${won(left)}</b></div>`;
  $('uAlert').innerHTML=ann.length?`<div class="rcal"><b>다가오는 생일·결혼기념일</b>${ann.slice(0,8).map(a=>`<div class="rcr"><span>${esc(a.c.name)} · ${a.n}${a.k==='birth'&&a.c.lunar?' (음력)':''}<small class="late">${annTxt(a.d)} · ${a.c[a.k].slice(5).replace('-','/')}</small></span><button type="button" data-uopen="${a.c.id}">열기</button></div>`).join('')}</div>`:'';
@@ -1015,7 +1017,7 @@ $('uq').addEventListener('input',renderCust);
 $('usrc').addEventListener('click',e=>{const b=e.target.closest('[data-us]');if(!b)return;uSrc=b.dataset.us;renderCust()});
 let uEdit=null,uDelArm=false;
 function openCust(c){uEdit=c||null;uDelArm=false;$('usTitle').textContent=c?c.name+(c.code?' · '+c.code:''):'손님 등록';$('u_msg').textContent='';
- $('u_name').value=c?c.name:'';$('u_tel').value=c?c.tel:'';$('u_birth').value=c?c.birth:'';$('u_wed').value=c?c.wed:'';$('u_lunar').checked=!!(c&&c.lunar);$('u_rs').value=c?c.rs||'':'';$('u_sp').value=c?c.sp||'':'';$('u_ref').value=c?c.ref||'':'';$('u_memo').value=c?c.memo||'':'';
+ $('u_name').value=c?c.name:'';$('u_tel').value=c?c.tel:'';$('u_birth').value=c?c.birth:'';$('u_wed').value=c?c.wed:'';$('u_lunar').checked=!!(c&&c.lunar);$('u_rs').value=c?c.rs||'':'';$('u_sp').value=c?c.sp||'':'';$('u_ref').value=c?c.ref||'':'';$('u_cls').value=c?c.cls||'':'';$('u_gr').value=c?c.gr||'':'';$('u_staff').value=c?c.staff||'':'';staffDL();custDL();$('clslist').innerHTML=[...new Set(['예물','일반','단골','도매',...custs.map(x=>x.cls)].filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');$('grlist').innerHTML=[...new Set(['VIP','단골','일반',...custs.map(x=>x.gr)].filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');$('u_memo').value=c?c.memo||'':'';
  const s=c?c.src||'':'';$('u_src').innerHTML=USRC.map(x=>`<button type="button" data-usrc="${x}" class="${x===s?'on':''}">${x}</button>`).join('');
  ['u_ord','u_del','u_ev'].forEach(i=>$(i).hidden=!c);$('u_call').hidden=$('u_sms').hidden=!(c&&telD(c.tel).length>=9);$('u_del').textContent='삭제';
  const ann=c?annList(7).filter(a=>a.c===c):[];$('u_greet').hidden=!ann.length;$('u_greet').dataset.k=ann.length?ann[0].k:'';
@@ -1032,7 +1034,7 @@ $('unew').onclick=()=>openCust(null);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-uopen]');if(!b)return;const c=custs.find(x=>x.id===b.dataset.uopen);if(c)openCust(c)});
 $('u_save').onclick=()=>{const nm=$('u_name').value.trim(),tel=telF($('u_tel').value);if(!nm){$('u_msg').textContent='이름을 넣어 주세요.';return}
  const d=telD(tel);if(d.length>=9){const dup=custs.find(x=>x!==uEdit&&telD(x.tel)===d);if(dup){$('u_msg').innerHTML=`같은 번호로 ${esc(dup.name)} 님이 이미 있어요. <button type="button" data-uopen="${dup.id}">그 손님 열기</button>`;return}}
- const sb=document.querySelector('#u_src .on'),o={name:nm,tel,birth:$('u_birth').value,wed:$('u_wed').value,lunar:$('u_lunar').checked,rs:$('u_rs').value.trim(),sp:$('u_sp').value.trim(),ref:$('u_ref').value.trim(),src:sb?sb.dataset.usrc:'',memo:$('u_memo').value.trim()};
+ const sb=document.querySelector('#u_src .on'),o={name:nm,tel,birth:$('u_birth').value,wed:$('u_wed').value,lunar:$('u_lunar').checked,rs:$('u_rs').value.trim(),sp:$('u_sp').value.trim(),ref:$('u_ref').value.trim(),cls:$('u_cls').value.trim(),gr:$('u_gr').value.trim(),staff:$('u_staff').value.trim(),src:sb?sb.dataset.usrc:'',memo:$('u_memo').value.trim()};
  if(uEdit)Object.assign(uEdit,o);else custs.unshift({id:'c'+Date.now().toString(36),at:new Date().toISOString(),code:String(custs.reduce((a,c)=>Math.max(a,parseInt(c.code,10)||0),10000)+1),...o});
  if(!keepCust()){$('u_msg').textContent='저장 공간이 부족해요.';return}closeCust();renderCust()};
 $('u_del').onclick=()=>{if(!uDelArm){uDelArm=true;$('u_del').textContent='한 번 더 누르면 삭제 (판매·주문 기록은 남아요)';return}const i=custs.indexOf(uEdit);if(i>=0)custs.splice(i,1);
@@ -1293,6 +1295,29 @@ $('oselbar').addEventListener('click',e=>{const b=e.target.closest('[data-ob]');
  if(a==='set'){const f=$('ob_f').value,v=$('ob_v').value.trim();if(!v&&f!=='po'){$('ob_m').textContent='바꿀 값을 넣어 주세요.';return}
   L.forEach(x=>{if(f==='at')x.at=atWith(v,x.at);else if(f==='cust'){x.cust=v;oCustLink(x)}else x[f]=v});keepOrds();OSEL.ids.clear();renderSales();$('smsg').textContent=`${L.length}건을 바꿨어요.`;return}
  if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=`한 번 더 누르면 ${L.length}건 보관함으로`;return}const t=new Date().toISOString();L.forEach(x=>{if(!x.delAt)x.delAt=t});keepOrds();OSEL.ids.clear();renderSales();$('smsg').textContent=`${L.length}건을 보관함으로 옮겼어요.`}});
+
+/* 손님 보기: 생일·결혼기념일 기간, 소개자, 상담 기록 */
+function svFill(){const c=$('sv_s'),cur=c.value,L=[...new Set(saved.map(x=>x.staff).filter(Boolean))].sort();c.innerHTML='<option value="">전체</option>'+L.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}
+['sv_s','sv_d1','sv_d2'].forEach(id=>$(id).addEventListener('change',drawSaved));$('sv_q').addEventListener('input',drawSaved);
+function mdIn(iso,a,b){if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return false;const md=iso.slice(5),A=a.slice(5),B=b.slice(5);return A<=B?(md>=A&&md<=B):(md>=A||md<=B)}
+function uViewDraw(q,qd){const v=$('uview').value;$('uvf').hidden=!['birth','wed','talk'].includes(v);$('utf').hidden=v!=='talk';$('usrc').hidden=v!=='list';if(v==='list')return false;
+ const t=new Date(),y=t.getFullYear();if(!$('ud1').value){$('ud1').value=isoToday()}if(!$('ud2').value){const e=new Date();e.setDate(e.getDate()+(v==='talk'?0:30));$('ud2').value=locD(e)}
+ const d1=$('ud1').value,d2=$('ud2').value,mq=c=>!q||[c.name,c.memo,c.ref,c.cls,c.gr,c.staff].join(' ').toLowerCase().includes(q)||(qd.length>=3&&telD(c.tel).includes(qd));let h='';
+ if(v==='birth'||v==='wed'){const L=custs.filter(c=>mq(c)&&mdIn(c[v],d1,d2)).sort((a,b)=>{const T=locD(t).slice(5),ka=(a[v].slice(5)>=T?'0':'1')+a[v].slice(5),kb=(b[v].slice(5)>=T?'0':'1')+b[v].slice(5);return ka<kb?-1:1});
+  h=`<p class="sgrp">${v==='birth'?'생일':'결혼기념일'} ${d1.slice(5).replace('-','/')} ~ ${d2.slice(5).replace('-','/')} · ${L.length}명</p>`+(L.length?L.map(c=>{const yy=Number(c[v].slice(0,4)),Y=c[v].slice(5)>=locD(t).slice(5)?y:y+1,n=Y-yy,extra=yy>1900?(v==='birth'?`만 ${n}살 되는 생일`:`${n}주년`):'',sp=v==='wed'&&c.sp?' · 배우자 '+esc(c.sp):'';
+   return `<button type="button" class="srow" data-uopen="${c.id}"><span class="st"><b>${esc(c.name)}${c.code?' <small>'+esc(c.code)+'</small>':''}</b><small>${c[v].slice(5).replace('-','/')}${v==='birth'&&c.lunar?' (음력)':''}${extra?' · '+extra:''}${sp}${c.cls?' · '+esc(c.cls):''}${c.gr?' · '+esc(c.gr):''}${c.staff?' · 담당 '+esc(c.staff):''}</small></span><span class="sp"><b>${esc(c.tel||'')}</b></span></button>`}).join('')+`<div class="btns" style="margin-top:10px"><button type="button" id="ucpy">이 목록 전화번호 전부 복사</button></div>`:'<p class="note">이 기간에 해당하는 손님이 없어요.</p>');
+  window.__uL=L}
+ else if(v==='ref'){const M={};custs.forEach(c=>{const r=(c.ref||'').trim();if(!r)return;const k=r.replace(/\s*소개$/,'').replace(/\s+님$/,'').trim();(M[k]=M[k]||[]).push(c)});
+  const S={};custs.forEach(c=>{if(c.src)S[c.src]=(S[c.src]||0)+1});
+  const R=Object.entries(M).filter(([k,a])=>!q||k.toLowerCase().includes(q)).sort((a,b)=>b[1].length-a[1].length);
+  h=`<p class="sgrp">어디서 알고 왔나요</p><div class="chips" style="margin-bottom:8px">${Object.entries(S).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" data-usrcgo="${esc(k)}">${esc(k)} ${n}</button>`).join('')||'<span class="note">아직 없어요.</span>'}</div><p class="sgrp">소개해 준 사람 · ${R.length}명</p>`+(R.length?R.map(([k,a])=>{const k0=k.split(' · ')[0],me=custs.find(c=>c.name===k0||c.name+'님'===k0||cLabel(c)===k);return `<div class="srow" style="cursor:default"><span class="st"><b>${esc(k)}${me&&me.code?' <small>'+esc(me.code)+'</small>':''}</b><small>소개한 손님: ${a.map(c=>esc(c.name)).join(', ')}</small></span><span class="sp"><b>${a.length}건</b>${me?`<small><button type="button" class="x" data-uopen="${me.id}">열기</button></small>`:''}</span></div>`}).join(''):'<p class="note">손님 카드의 "소개해 준 사람" 칸을 채우면 여기 모여요.</p>')}
+ else if(v==='talk'){const sc=$('ut_s'),cs=sc.value,pc=$('ut_p'),cp=pc.value;sc.innerHTML='<option value="">전체</option>'+[...new Set(evs.filter(x=>x.kind==='talk').map(x=>x.staff).filter(Boolean))].map(v=>`<option${v===cs?' selected':''}>${esc(v)}</option>`).join('');pc.innerHTML='<option value="">전체</option>'+[...new Set(evs.filter(x=>x.kind==='talk').map(x=>x.place).filter(Boolean))].map(v=>`<option${v===cp?' selected':''}>${esc(v)}</option>`).join('');
+  const hw=$('ut_h').value,L=evs.filter(x=>x.kind==='talk'&&(!d1||x.date>=d1)&&(!d2||x.date<=d2)&&(!cs||x.staff===cs)&&(!cp||x.place===cp)&&(!hw||x.how===hw)&&(!q||[x.cust,x.item,x.memo].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?1:-1);
+  h=`<p class="sgrp">상담 기록 · ${L.length}건</p>`+(L.length?L.map(x=>`<button type="button" class="srow" data-eopen="${x.id}"><span class="st"><b>${esc(x.cust?x.cust.split(' · ')[0]:'손님 없음')}${x.item?' · '+esc(x.item):''}</b><small>${x.date.slice(5).replace('-','/')}${x.time?' '+x.time:''}${x.staff?' · '+esc(x.staff):''}${x.place?' · '+esc(x.place):''}${x.how?' · '+esc(x.how):''}</small><small>${esc((x.memo||'').slice(0,80))}</small></span></button>`).join(''):'<p class="note">이 기간에 상담 기록이 없어요. 기간을 넓혀 보세요.</p>')}
+ $('ulist').innerHTML=h;return true}
+['uview','ud1','ud2','ut_s','ut_h','ut_p'].forEach(id=>$(id).addEventListener('change',e=>{if(id==='uview'){$('ud1').value='';$('ud2').value='';if($('uview').value==='talk'){const a=new Date();a.setMonth(a.getMonth()-1);$('ud1').value=locD(a);$('ud2').value=isoToday()}}renderCust()}));
+$('ulist').addEventListener('click',async e=>{if(e.target.id==='ucpy'){const L=window.__uL||[];const t=L.map(c=>c.tel).filter(Boolean).join(', ');try{await navigator.clipboard.writeText(t);$('umsg').textContent=`${L.length}명 번호를 복사했어요.`;e.target.textContent=`${L.length}명 번호 복사했어요`}catch(x){e.target.textContent='복사가 막혔어요'}return}
+ const g=e.target.closest('[data-usrcgo]');if(g){$('uview').value='list';uSrc=g.dataset.usrcgo;renderCust();return}});
 /* 상담·예약·일정 · 포인트 · 반품 · 엑셀 */
 let evs=[];try{evs=JSON.parse(localStorage.getItem('qevt')||'[]')}catch(e){}if(!Array.isArray(evs))evs=[];
 const keepEv=()=>{try{localStorage.setItem('qevt',JSON.stringify(evs));return true}catch(e){return false}};
@@ -1301,12 +1326,12 @@ const staffList=()=>[...new Set([...ords.map(x=>x.staff),...sales.map(x=>x.staff
 function staffDL(){$('stafflist').innerHTML=staffList().map(v=>`<option value="${esc(v)}"></option>`).join('')}
 let eEdit=null,eDelArm=false;
 function openEv(x,pre){eEdit=x||null;eDelArm=false;const v=x||pre||{};$('esTitle').textContent=x?EVK[x.kind]:'상담·예약·일정';$('e_msg').textContent='';custDL();staffDL();
- onPick('#e_kind','data-ek',v.kind||'talk');$('e_d').value=v.date||isoToday();$('e_t').value=v.time||'';const c=v.custId&&custs.find(y=>y.id===v.custId);$('e_cust').value=c?cLabel(c):(v.cust||'');$('e_item').value=v.item||'';$('e_how').value=v.how||'';$('e_staff').value=v.staff||'';$('e_memo').value=v.memo||'';
+ onPick('#e_kind','data-ek',v.kind||'talk');$('e_d').value=v.date||isoToday();$('e_t').value=v.time||'';const c=v.custId&&custs.find(y=>y.id===v.custId);$('e_cust').value=c?cLabel(c):(v.cust||'');$('e_item').value=v.item||'';$('e_how').value=v.how||'';$('e_staff').value=v.staff||'';$('e_place').value=v.place||'';$('placelist').innerHTML=[...new Set(evs.map(x=>x.place).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');$('e_memo').value=v.memo||'';
  $('e_done').checked=!!v.done;$('e_del').hidden=!x;$('e_del').textContent='삭제';eDraw();$('esheet').hidden=false;document.body.style.overflow='hidden'}
-function eDraw(){const k=onVal('#e_kind','data-ek','talk');$('e_cw').hidden=k==='plan';$('e_itw').hidden=k!=='talk';$('e_dl').textContent=k==='talk'?'상담한 날':k==='resv'?'방문 예약일':'날짜'}
+function eDraw(){const k=onVal('#e_kind','data-ek','talk');$('e_cw').hidden=k==='plan';$('e_itw').hidden=k!=='talk';$('e_plw').hidden=k!=='talk';$('e_dl').textContent=k==='talk'?'상담한 날':k==='resv'?'방문 예약일':'날짜'}
 function closeEv(){$('esheet').hidden=true;document.body.style.overflow=''}
 $('e_close').onclick=closeEv;$('esheet').addEventListener('click',e=>{if(e.target===$('esheet'))closeEv();const b=e.target.closest('[data-ek]');if(b){onPick('#e_kind','data-ek',b.dataset.ek);eDraw()}});
-$('e_save').onclick=()=>{const k=onVal('#e_kind','data-ek','talk'),o={kind:k,date:$('e_d').value||isoToday(),time:$('e_t').value,item:$('e_item').value.trim(),how:$('e_how').value,staff:$('e_staff').value.trim(),memo:$('e_memo').value.trim(),done:$('e_done').checked,custId:'',cust:''};
+$('e_save').onclick=()=>{const k=onVal('#e_kind','data-ek','talk'),o={kind:k,date:$('e_d').value||isoToday(),time:$('e_t').value,item:$('e_item').value.trim(),how:$('e_how').value,staff:$('e_staff').value.trim(),place:$('e_place').value.trim(),memo:$('e_memo').value.trim(),done:$('e_done').checked,custId:'',cust:''};
  if(k!=='plan'){const c=custEnsure($('e_cust').value);if(c){o.custId=c.id;o.cust=cLabel(c)}}if(!o.memo&&!o.custId){$('e_msg').textContent=k==='plan'?'내용을 넣어 주세요.':'손님이나 내용을 넣어 주세요.';return}
  if(eEdit)Object.assign(eEdit,o);else evs.unshift({id:'e'+Date.now().toString(36),at:new Date().toISOString(),...o});if(!keepEv()){$('e_msg').textContent='저장 공간이 부족해요.';return}closeEv();if(!$('salesView').hidden)renderSales();if(!$('custView').hidden)renderCust();if(!$('homeView').hidden)renderHome()};
 $('e_del').onclick=()=>{if(!eDelArm){eDelArm=true;$('e_del').textContent='한 번 더 누르면 삭제';return}const i=evs.indexOf(eEdit);if(i>=0)evs.splice(i,1);keepEv();closeEv();if(!$('salesView').hidden)renderSales();if(!$('custView').hidden)renderCust()};
