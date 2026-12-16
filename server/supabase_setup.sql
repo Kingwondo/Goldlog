@@ -44,6 +44,13 @@ create table if not exists public.gn_store (
   until       timestamptz,                    -- 사용 기한. 비어 있으면 무제한
   banned      boolean not null default false
 );
+-- 새 매장은 관리자 승인 뒤에만 사용. 이 칸이 처음 생길 때 이미 있던 매장은 승인된 것으로 둠
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema='public' and table_name='gn_store' and column_name='approved') then
+    alter table public.gn_store add column approved boolean not null default true;
+    alter table public.gn_store alter column approved set default false;
+  end if;
+end $$;
 
 create table if not exists public.gn_staff (
   user_id   uuid primary key references auth.users(id) on delete cascade,   -- 한 계정은 한 매장
@@ -115,7 +122,7 @@ $$;
 
 create or replace function public.gn_store_ok(s uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select coalesce((select not banned and (until is null or until > now()) from public.gn_store where id = s), false)
+  select coalesce((select approved and not banned and (until is null or until > now()) from public.gn_store where id = s), false)
 $$;
 
 create or replace function public.gn_admin_view(s uuid) returns boolean
@@ -244,6 +251,7 @@ language plpgsql security definer set search_path = public as $$
 declare s uuid := public.gn_my_store(); t text;
 begin
   if not public.gn_is_owner(s) then raise exception 'not owner'; end if;
+  if not public.gn_store_ok(s) then raise exception 'store not active'; end if;
   insert into public.gn_invite (store_id) values (s) returning token into t;
   return t;
 end $$;
@@ -295,6 +303,14 @@ begin
   where id = p_store;
 end $$;
 
+-- 관리자: 새 매장 가입 승인
+create or replace function public.gn_admin_approve(p_store uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.gn_is_admin() then raise exception 'not admin'; end if;
+  update public.gn_store set approved = true where id = p_store;
+end $$;
+
 create or replace function public.gn_admin_remove(p_store uuid) returns void
 language plpgsql security definer set search_path = public, auth as $$
 begin
@@ -336,10 +352,10 @@ revoke all on public.gn_admins, public.gn_store, public.gn_staff, public.gn_sdat
 grant select, insert, update, delete on public.gn_sdata to authenticated;
 grant select on public.gn_admins, public.gn_store, public.gn_staff, public.gn_req, public.gn_log, public.gn_invite to authenticated;
 revoke all on function public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
-  public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_remove(uuid),
+  public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_approve(uuid), public.gn_admin_remove(uuid),
   public.gn_request(uuid,text), public.gn_admin_end(uuid), public.gn_find_email(text), public.gn_name_free(text), public.gn_code_ok(text) from public;
 grant execute on function public.gn_owner_approve(uuid,boolean), public.gn_owner_remove_staff(uuid), public.gn_owner_invite(), public.gn_owner_transfer(uuid), public.gn_leave(), public.gn_answer_req(bigint,boolean),
-  public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_remove(uuid),
+  public.gn_revoke_req(bigint), public.gn_admin_set(uuid,timestamptz,boolean,boolean), public.gn_admin_approve(uuid), public.gn_admin_remove(uuid),
   public.gn_request(uuid,text), public.gn_admin_end(uuid) to authenticated;
 grant execute on function public.gn_find_email(text), public.gn_name_free(text), public.gn_code_ok(text) to anon, authenticated;
 

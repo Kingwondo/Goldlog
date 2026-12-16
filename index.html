@@ -1436,7 +1436,7 @@ async function cloudGate(){
   b.onclick=async e=>{const a=e.target.closest('[data-ac]');if(!a)return;a.disabled=true;
    if(a.dataset.ac==='stop')await GNC.revoke(r.id);else await GNC.answer(r.id,a.dataset.ac==='ok');access()}}
  const KN={qinv:'재고',qsales:'판매 장부',qbuys:'매입 장부',qords:'주문·수리',qcust:'손님',qvend:'거래처',qvled:'거래처 장부',qxled:'금·현금 기타',qcat:'카다로그',qevt:'상담·예약·일정',qopen:'시작 금고',qsurv:'재고조사',qset:'매장 설정',qstone:'스톤 단가표',qsaved:'저장 견적',qprice:'시세',qtab:'보던 화면'};
- const blockMsg={pending:'가입 신청이 사장님께 갔어요. 사장님이 "매장 사람들"에서 승인하면 들어올 수 있어요.',nostore:'이 계정에 연결된 매장이 없어요. 사장님께 초대 링크를 다시 받아 주세요.',ban:'이용이 정지된 계정이에요. 골드로그 운영자에게 문의해 주세요.',notadmin:'관리자만 열람할 수 있어요.',noview:'매장 사장님의 열람 허락이 없거나 열람이 취소됐어요.'};
+ const blockMsg={wait:'가입 신청이 접수됐어요. 골드로그 운영자가 승인하면 바로 쓸 수 있어요. 승인 뒤 다시 로그인해 주세요.',pending:'가입 신청이 사장님께 갔어요. 사장님이 "매장 사람들"에서 승인하면 들어올 수 있어요.',nostore:'이 계정에 연결된 매장이 없어요. 사장님께 초대 링크를 다시 받아 주세요.',ban:'이용이 정지된 계정이에요. 골드로그 운영자에게 문의해 주세요.',notadmin:'관리자만 열람할 수 있어요.',noview:'매장 사장님의 열람 허락이 없거나 열람이 취소됐어요.'};
  const enter=async user=>{if(entered)return;entered=true;
   const info=await GNC.begin(user);
   if(info.blocked){entered=false;show('in');
@@ -1505,7 +1505,7 @@ async function cloudGate(){
   g('cuM').textContent='가입 중…';const{data,error}=await GNC.signUp(em,p,JOIN?{join:JOIN,phone:tel,name:g('cuN').value.trim()}:{shop:s,phone:tel});
   if(error){g('cuM').textContent=/database error/i.test(error.message||'')?(JOIN?'초대 링크가 만료됐거나 이미 쓰였어요.':'이미 등록된 매장 이름이에요. 지점명을 붙여 주세요.'):kr(error);return}
   if(data.session){enter(data.user);return}
-  g('cuM').textContent=(JOIN?'신청했어요. ':'')+'확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.';show('up')});
+  g('cuM').textContent=(JOIN?'신청했어요. ':'')+'확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.'+(JOIN?'':' 새 매장은 골드로그 운영자가 승인한 뒤부터 쓸 수 있어요.');show('up')});
  g('cgNew').addEventListener('submit',async e=>{e.preventDefault();const p=g('cnP').value;
   if(p.length<8){g('cnM').textContent='8자 이상으로 넣어 주세요.';return}
   const{data,error}=await GNC.setPw(p);if(error){g('cnM').textContent=kr(error);return}

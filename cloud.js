@@ -87,6 +87,7 @@ async function begin(user){
  if(me.role==='pending')return{blocked:'pending'};
  store=me.store_id;role=me.role;
  const{data:st}=await sb.from('gn_store').select('*').eq('id',store).maybeSingle();
+ if(st&&st.approved===false)return{blocked:'wait'};
  if(st&&st.banned)return{blocked:'ban'};
  if(st&&st.until&&new Date(st.until)<new Date())return{blocked:'exp',until:st.until};
  if(Object.keys(pend()).length)await flush();
