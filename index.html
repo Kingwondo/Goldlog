@@ -1523,7 +1523,7 @@ async function cloudGate(){
   if(info.blocked){entered=false;show('in');
    g('ciM').textContent=info.blocked==='exp'?`사용 기간이 ${fmtD(info.until)}에 끝났어요. 골드로그 운영자에게 연장을 문의해 주세요.`:blockMsg[info.blocked];
    if(['ban','exp','nostore'].includes(info.blocked))await GNC.signOut();
-   if(GNC.VIEW){const a=document.createElement('a');a.href='admin.html';a.textContent=' 관리자 페이지로';g('ciM').append(a)}
+   if(GNC.VIEW){const a=document.createElement('a');a.href='admin/';a.textContent=' 관리자 페이지로';g('ciM').append(a)}
    return}
   if(!GN.stores()[info.sid])GN.addStore(info.sid,{name:info.shop,pin:'',src:'own'});
   else{const st=GN.stores()[info.sid];if(st.name!==info.shop){st.name=info.shop;GN.addStore(info.sid,st)}}
@@ -1531,7 +1531,7 @@ async function cloudGate(){
   GN.login(info.sid);boot();
   g('gnStore').textContent=GN.store().name;
   const out=g('gnOut');
-  if(info.view){out.textContent='열람 끝내기';out.onclick=()=>{const p='gn:'+info.sid+':';Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k));location.replace('admin.html')};
+  if(info.view){out.textContent='열람 끝내기';out.onclick=()=>{const p='gn:'+info.sid+':';Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k));location.replace('admin/')};
    const b=bar();b.classList.add('view');b.innerHTML=info.view.edit?`<b>열람 중</b> · ${bh(info.shop)} · 여기서 고치면 매장 장부에 바로 저장되고, 매장에 바꾼 내역이 보여요.`:`<b>열람 중</b> · ${bh(info.shop)} · 보기만 가능해요.`;return}
   out.textContent='로그아웃';out.onclick=async()=>{out.disabled=true;await GNC.signOut();location.replace(location.pathname)};
   const sy=document.createElement('small');sy.id='gnSync';g('gnStore').append(sy);
