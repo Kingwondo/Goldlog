@@ -68,6 +68,7 @@ button.x{border:0;min-height:36px;padding:0 8px;color:var(--mut);background:none
 .msg{font-size:14px;color:var(--gold);min-height:20px;margin-top:6px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:6px}.chk input{width:22px;min-height:22px;accent-color:var(--vel)}
 .note{font-size:13px;color:var(--mut)}
+.szw{display:flex;gap:6px}@media(max-width:600px){.szc{grid-column:1/-1}}.szw input{flex:1;min-width:0}.szb{padding:0 12px;white-space:nowrap}.szb.on{border-color:var(--gold2);color:var(--gold2)}
 .wcv{margin:-4px 0 8px;color:var(--gold2)}.wcv .x{margin-left:6px}
 .sv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.sv .p{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.sv .d{color:var(--mut);font-size:12px}.up{color:#c0392b}.dn{color:#2e7d5b}
 [hidden]{display:none!important}
@@ -618,7 +619,7 @@ document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset
  if(f==='g'){x.u=fmtW(unitOf(x.t,x.g));stRedraw(key);return}
  if(f==='ct')e.target.classList.toggle('need',!num(x.ct));if(f==='lab'){stRedraw(key);return}const b=r.querySelector('[data-sc]');if(b)b.textContent=won(stCost(x));stAfter(key)},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sadd],[data-sdel]');if(!a)return;const w=a.closest('[data-sw]');if(!w)return;const key=w.dataset.sw,l=stList(key);if(a.dataset.sdel!=null)l.splice(+a.dataset.sdel,1);else l.push(stNew());stRedraw(key)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const it=invAll().find(x=>x.id===b.dataset.pick),i=+b.dataset.pq;if(!it||!items[i])return;items[i]={invId:it.id,name:`${it.t||'제품'} ${it.m||''}`.trim(),k:it.k,w:String(num(it.w)||''),u:'g',labor:fmtW(it.l),etc:fmtW(it.e),stones:JSON.parse(JSON.stringify(it.sts||[]))};drawItems();render();drawSaved();const n=document.getElementById('ic'+i);if(n)n.scrollIntoView({block:'center',behavior:'smooth'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const it=invAll().find(x=>x.id===b.dataset.pick),i=+b.dataset.pq;if(!it||!items[i])return;items[i]={invId:it.id,name:`${it.t||'제품'} ${it.m||''}`.trim(),k:it.k,w:String(num(it.w)||''),u:'g',sz:it.sz||'',labor:fmtW(it.l),etc:fmtW(it.e),stones:JSON.parse(JSON.stringify(it.sts||[]))};drawItems();render();drawSaved();const n=document.getElementById('ic'+i);if(n)n.scrollIntoView({block:'center',behavior:'smooth'})});
 function drawSP(){const T=[['dia','천연 다이아 · 1캐럿당'],['lab','랩다이아 · 1캐럿당'],['cz','큐빅 · 1개당'],['mo','모이사나이트 · 1개당'],['pearl','진주 · 1개당'],['etc','기타 보석 · 1개당']];let n=0;
  $('sptab').innerHTML=`<p class="note" id="spst">${SP.mine?`매장 단가 · ${esc(SP.d)} 수정`:'지금은 참고가예요. 아버님 도매가 등 매장 거래가로 바꿔 주세요.'}</p>`+T.map(([t,nm])=>`<p class="sgrp">${nm}</p><div class="sprow">${SGR[t].map(g=>{n++;return `<div><label for="sp${n}">${g==='-'?'단가':g}</label><input id="sp${n}" data-sp="${t}|${g}" class="won" inputmode="numeric" value="${fmtW(SP.p[t+'|'+g]||'')}" placeholder="입력"></div>`}).join('')}</div>`).join('')+`<p class="note">참고가 출처: 천연 다이아는 Modern Jeweler 1캐럿 라운드 G컬러 시세표(12/1 표), 랩다이아는 Liori 2026 가격표의 1캐럿 라운드 평균(약 $725, VS2 칸에만 넣음). 1달러 1,320원(12/3 종가 1,321원)으로 바꿔 만원 단위로 반올림했어요. 미국 소매가라 국내 도매가와 다르고, 작은 알(멜레)은 캐럿당 훨씬 싸요. 표에서 VVS2가 VVS1보다 높은 건 출처 표 그대로예요. 큐빅·모이사나이트·진주는 크기·도매처마다 달라 믿을 만한 공개 단가를 못 찾았어요. 단가표를 바꿔도 이미 넣은 스톤은 그대로고, 종류나 등급을 다시 고르면 새 단가가 들어가요.</p><div class="btns"><button type="button" class="x" id="spreset">참고가로 되돌리기</button></div>`}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.sp;if(!k)return;const v=num(e.target.value);if(v)SP.p[k]=v;else delete SP.p[k];SP.mine=true;const t=new Date();SP.d=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;keepSP();$('spst').textContent=`매장 단가 · ${SP.d} 수정`});
@@ -628,13 +629,15 @@ const KW={14:1,18:1.2};
 function convK(it,from,to){if(!(from in KW)||!num(it.w)){delete it.wb;return}if(!it.wb)it.wb={k:from,w:it.w};if(!(to in KW)){it.w=it.wb.w;delete it.wb;return}if(to===it.wb.k){it.w=it.wb.w;delete it.wb;return}it.w=String(+(num(it.wb.w)*KW[to]/KW[it.wb.k]).toFixed(2))}
 const wbNote=(it,i)=>it.wb?`<p class="note wcv" id="wc${i}">${kName(it.wb.k)} ${esc(it.wb.w)}${it.u==='don'?'돈':'g'} 기준 ${KW[it.k]>KW[it.wb.k]?'×1.2':'÷1.2'} 환산 <button type="button" class="x" data-wundo="${i}">환산 취소</button></p>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wundo]');if(!b)return;const it=items[+b.dataset.wundo];if(!it||!it.wb)return;it.w=it.wb.w;delete it.wb;drawItems();render();drawSaved()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-szk]');if(!b)return;const it=items[+b.dataset.szk];if(!it)return;it.sz=it.sz==='기성'?'':'기성';drawItems();render();drawSaved()});
 function drawItems(){
  $('items').innerHTML=items.map((it,i)=>`<div class="item" data-i="${i}">
  <div class="ih"><span>제품 ${i+1}</span>${items.length>1?`<button class="x" data-del="${i}" aria-label="제품 ${i+1} 지우기">지우기</button>`:''}</div>
  <div class="row"><div><label for="n${i}">이름</label><input id="n${i}" data-f="name" value="${esc(it.name)}" placeholder="예: 반지"></div>
  <div><label for="k${i}">순도</label><select id="k${i}" data-f="k">${[['14','14K'],['18','18K'],['24','순금']].map(([v,t])=>`<option value="${v}"${it.k===v?' selected':''}>${t}</option>`).join('')}</select></div></div>
  <div class="row"><div><label for="w${i}">중량</label><input id="w${i}" data-f="w" inputmode="decimal" value="${esc(it.w)}"></div>
- <div><label for="u${i}">중량 단위</label><select id="u${i}" data-f="u"><option value="g"${it.u==='g'?' selected':''}>g (그램)</option><option value="don"${it.u==='don'?' selected':''}>돈 (3.75g)</option></select></div></div>
+ <div><label for="u${i}">중량 단위</label><select id="u${i}" data-f="u"><option value="g"${it.u==='g'?' selected':''}>g (그램)</option><option value="don"${it.u==='don'?' selected':''}>돈 (3.75g)</option></select></div>
+ <div class="szc"><label for="z${i}">고객 사이즈 (선택)</label><div class="szw"><input id="z${i}" data-f="sz" value="${esc(it.sz||'')}" placeholder="예: 12호 · 17cm"><button type="button" class="szb${it.sz==='기성'?' on':''}" data-szk="${i}">기성</button></div></div></div>
  ${wbNote(it,i)}
  <div class="row"><div><label for="l${i}">공임 원가 (원)</label><input id="l${i}" data-f="labor" class="won" inputmode="numeric" value="${fmtW(it.labor)}"></div>
  <div><label for="e${i}">기타 원가 (원, 선택)</label><input id="e${i}" data-f="etc" class="won" inputmode="numeric" value="${fmtW(it.etc)}"></div>
@@ -658,7 +661,7 @@ function render(){lossHint();
  const c=calc();if($('minit'))$('minit').textContent=won(c.total);const _c=c,d=$('detail').checked,today=new Date(),ds=`${today.getFullYear()}. ${today.getMonth()+1}. ${today.getDate()}.`;
  const price=num($('price').value);
  $('card').innerHTML=`<div class="shop">${esc($('shop').value||'우리 매장')}</div><div class="cdate">견적서 · ${ds}</div>
- ${c.lines.map(l=>`<div class="ln"><div><div class="n">${esc(l.name||'제품')}</div><div class="d">${kName(l.k)} · ${l.g?gD(l.g):'중량 입력 전'}${(l.stones||[]).length?' · '+esc(l.stones.map(stLabel).join(', ')):''}</div></div><div class="p">${won(l.sum)}</div></div>`).join('')}
+ ${c.lines.map(l=>`<div class="ln"><div><div class="n">${esc(l.name||'제품')}</div><div class="d">${kName(l.k)} · ${l.g?gD(l.g):'중량 입력 전'}${l.sz?' · 사이즈 '+esc(l.sz):''}${(l.stones||[]).length?' · '+esc(l.stones.map(stLabel).join(', ')):''}</div></div><div class="p">${won(l.sum)}</div></div>`).join('')}
  <div class="tot"><span>합계${$('vat').value==='add'?' (부가세 포함)':''}</span><b>${won(c.total)}</b></div>
  <div class="fine">오늘 순금 1돈 ${won(price)} 기준이에요. 금 시세가 바뀌면 금액이 달라질 수 있어요.${$('tel').value?`<br>문의 ${esc($('tel').value)}`:''}</div>
  <div class="agree">맞춤 제작 상품은 제작을 시작한 뒤에는 단순 변심으로 취소·환불이 어려워요. 위 내용을 확인했어요. ☐</div>`;
@@ -676,7 +679,7 @@ function render(){lossHint();
 }
 function text(){
  const c=calc();
- return `[${$('shop').value||'견적'}] 견적 안내\n`+c.lines.map(l=>`· ${l.name||'제품'} (${kName(l.k)} ${gD(l.g)}${(l.stones||[]).length?', '+l.stones.map(stLabel).join(', '):''}) ${won(l.sum)}`).join('\n')+`\n합계 ${won(c.total)}${$('vat').value==='add'?' (부가세 포함)':''}\n오늘 순금 1돈 ${won(num($('price').value))} 기준, 시세에 따라 달라질 수 있어요.\n맞춤 제작은 제작 시작 후 단순 변심 취소·환불이 어려워요.`+($('tel').value?`\n문의 ${$('tel').value}`:'');
+ return `[${$('shop').value||'견적'}] 견적 안내\n`+c.lines.map(l=>`· ${l.name||'제품'} (${kName(l.k)} ${gD(l.g)}${l.sz?', 사이즈 '+l.sz:''}${(l.stones||[]).length?', '+l.stones.map(stLabel).join(', '):''}) ${won(l.sum)}`).join('\n')+`\n합계 ${won(c.total)}${$('vat').value==='add'?' (부가세 포함)':''}\n오늘 순금 1돈 ${won(num($('price').value))} 기준, 시세에 따라 달라질 수 있어요.\n맞춤 제작은 제작 시작 후 단순 변심 취소·환불이 어려워요.`+($('tel').value?`\n문의 ${$('tel').value}`:'');
 }
 document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.sf||e.target.dataset.sp))return;if(e.target.closest('#buyView,#invView,#boardView'))return;const box=e.target.closest('[data-i]');if(box){const f=e.target.dataset.f;const it=items[+box.dataset.i],ok=it.k;it[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(f==='k'){convK(it,ok,it.k);drawItems()}else if((f==='w'||f==='u')&&it.wb){delete it.wb;const n=document.getElementById('wc'+box.dataset.i);if(n)n.remove()}}else saveSet();render();drawSaved()});
 document.addEventListener('change',e=>{if(e.target.dataset&&(e.target.dataset.sf||e.target.dataset.sp))return;if(e.target.closest('#buyView,#invView'))return;if(!e.target.closest('[data-i]'))saveSet();if(e.target.id==='mode'||e.target.id==='mwon')drawItems();render()});
