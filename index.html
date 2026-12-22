@@ -69,7 +69,7 @@ button.x{border:0;min-height:36px;padding:0 8px;color:var(--mut);background:none
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:6px}.chk input{width:22px;min-height:22px;accent-color:var(--vel)}
 .note{font-size:13px;color:var(--mut)}
 .iht{display:inline-flex;align-items:center;gap:10px}.tsel{width:auto;min-height:32px;padding:2px 28px 2px 10px;font-size:14px;color:var(--mut)}.tsel.on{color:var(--gold2);border-color:var(--gold2)}.szw{display:flex;gap:6px}@media(max-width:600px){.szc{grid-column:1/-1}}.szw input{flex:1;min-width:0}.szb{padding:0 12px;white-space:nowrap}.szb.on{border-color:var(--gold2);color:var(--gold2)}
-.wcv{margin:-4px 0 8px;color:var(--gold2)}.wcv .x{margin-left:6px}
+.wcv{margin:-4px 0 8px;color:var(--gold2)}.wcv.ask{color:var(--mut)}.wcv.ask .x{color:var(--gold2);border:1px solid var(--gold2);border-radius:8px;padding:2px 8px}.wcv .x{margin-left:6px}
 .sv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.sv .p{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.sv .d{color:var(--mut);font-size:12px}.up{color:#c0392b}.dn{color:#2e7d5b}
 [hidden]{display:none!important}
 .rail{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:4px 0 18px}
@@ -634,9 +634,12 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 document.addEventListener('click',e=>{if(e.target.id!=='spreset')return;SP=JSON.parse(JSON.stringify(SP0));keepSP();drawSP()});
 // 14K↔18K 중량 환산 (업계 관행: 같은 디자인 14K→18K ×1.2, 18K→14K ÷1.2). wb = 처음 넣은 순도·중량(환산 기준)
 const KW={14:1,18:1.2};
-function convK(it,from,to){if(!(from in KW)||!num(it.w)){delete it.wb;return}if(!it.wb)it.wb={k:from,w:it.w};if(!(to in KW)){it.w=it.wb.w;delete it.wb;return}if(to===it.wb.k){it.w=it.wb.w;delete it.wb;return}it.w=String(+(num(it.wb.w)*KW[to]/KW[it.wb.k]).toFixed(2))}
-const wbNote=(it,i)=>it.wb?`<p class="note wcv" id="wc${i}">${kName(it.wb.k)} ${esc(it.wb.w)}${it.u==='don'?'돈':'g'} 기준 ${KW[it.k]>KW[it.wb.k]?'×1.2':'÷1.2'} 환산 <button type="button" class="x" data-wundo="${i}">환산 취소</button></p>`:'';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-wundo]');if(!b)return;const it=items[+b.dataset.wundo];if(!it||!it.wb)return;it.w=it.wb.w;delete it.wb;drawItems();render();drawSaved()});
+function convK(it,from,to){if(!(from in KW)||!num(it.w)){delete it.wb;return}if(!it.wb)it.wb={k:from,w:it.w};it.w=it.wb.w;it.cv=false;if(!(to in KW)||to===it.wb.k)delete it.wb}
+const kwTo=it=>String(+(num(it.wb.w)*KW[it.k]/KW[it.wb.k]).toFixed(2));
+// 순도를 바꿔도 중량은 그대로 두고, 같은 디자인 중량으로 환산할지 버튼으로 고르게 함
+const wbNote=(it,i)=>{if(!it.wb)return '';const U=it.u==='don'?'돈':'g',r=KW[it.k]>KW[it.wb.k]?'×1.2':'÷1.2';return it.cv?`<p class="note wcv" id="wc${i}">${kName(it.wb.k)} ${esc(it.wb.w)}${U} 기준 ${r} 환산 <button type="button" class="x" data-wundo="${i}">환산 취소</button></p>`:`<p class="note wcv ask" id="wc${i}">같은 디자인을 ${kName(it.k)}로 만들면 ${kwTo(it)}${U} (${kName(it.wb.k)} ${esc(it.wb.w)}${U} ${r}) <button type="button" class="x" data-wdo="${i}">${kwTo(it)}${U}로 환산</button></p>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wdo]');if(!b)return;const it=items[+b.dataset.wdo];if(!it||!it.wb)return;it.w=kwTo(it);it.cv=true;drawItems();render();drawSaved()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wundo]');if(!b)return;const it=items[+b.dataset.wundo];if(!it||!it.wb)return;it.w=it.wb.w;it.cv=false;drawItems();render();drawSaved()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-szk]');if(!b)return;const it=items[+b.dataset.szk];if(!it)return;it.sz=it.sz==='기성'?'':'기성';drawItems();render();drawSaved()});
 const QTYPES=['반지','목걸이','팔찌','귀걸이','펜던트','브로치','기타'];
 const guessT=n=>{n=String(n||'');for(const[w,t]of[['반지','반지'],['링','반지'],['목걸이','목걸이'],['체인','목걸이'],['팔찌','팔찌'],['발찌','팔찌'],['귀걸이','귀걸이'],['귀고리','귀걸이'],['이어링','귀걸이'],['펜던트','펜던트'],['팬던트','펜던트'],['브로치','브로치']])if(n.includes(w))return t;return ''};
