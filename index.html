@@ -276,6 +276,14 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 @media (max-width:640px){.tabs .tl{display:none}.tabs .ts{display:inline}.ophb{height:110px}#ledSeg button{padding:0 6px;flex:1 0 auto;font-size:13px;min-width:0}#s_pay{flex-wrap:wrap}.ctab{padding:8px 10px}.ctab th,.ctab td{padding:8px 3px;font-size:12.5px}nav.tabs button{white-space:nowrap;font-size:12.5px;letter-spacing:-.01em;padding:0 1px}.cal{gap:2px}.cal .cd{min-height:58px;padding:4px 3px}.cal .cd i{font-size:10px;letter-spacing:-.02em}}
 .phbox{position:relative}.phtools{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}.phtools button{min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid rgba(216,184,120,.5);background:rgba(14,12,9,.82);color:#efe6d2;font-size:13px;cursor:pointer}
 .phbox img{cursor:zoom-in}
+.pkgo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;width:100%;text-align:left;padding:14px 18px;margin-bottom:14px;border-color:var(--gold);border-radius:12px;background:rgba(216,184,120,.08)}.pkgo b{font-size:17px;color:var(--gold2)}.pkgo span{font-size:13px;font-weight:400;color:var(--mut)}
+.pks{background:rgba(5,4,3,.97);justify-content:center}.pks .spanel{width:min(820px,100%);border:0}
+.pkbar{display:flex;gap:8px;margin-bottom:14px}.pkbar input{flex:1}.pkrec{flex:none;padding:0 26px;font-size:17px;border-color:var(--gold2);background:var(--gold2);color:#1a1408}.pkrec:hover,.pkrec:focus{color:#1a1408;border-color:#fff}
+.pkph{position:relative;display:grid;place-items:center;width:100%;height:min(42vh,460px);padding:0;border-radius:14px;background:#0b0a08 center/contain no-repeat;overflow:hidden}.pkph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.pkph span{color:var(--mut);font-weight:400}
+.pkhd{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin-bottom:8px}
+.pkinfo{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:14px 0}.pkinfo h3{margin:0 0 4px;font:600 20px/1.3 Pretendard,sans-serif}.pkinfo p{margin:0;font-size:15px;color:var(--mut)}.pkinfo .pkp{flex:none;max-width:60%;text-align:right;white-space:nowrap}.pkinfo .pkp b{display:block;font-size:26px;line-height:1.2;font-weight:600;color:var(--gold2);font-variant-numeric:lining-nums tabular-nums}.pkinfo .pkp small{font-size:12px;color:var(--mut);white-space:normal}
+.pknav{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-bottom:10px}.pkft{position:sticky;bottom:0;background:#12100c;padding:10px 0 calc(14px + env(safe-area-inset-bottom))}.pkact{display:flex;flex-wrap:wrap;gap:8px}.pkact button{flex:1 1 140px}
+@media(max-width:600px){.pkph{height:min(34vh,340px)}.pks.oncard .pkbar{display:none}.pkinfo{gap:10px;margin:12px 0 4px}.pkinfo h3{font-size:17px}.pkinfo p{font-size:14px}.pkinfo .pkp b{font-size:21px}.pknav button{padding:0 12px}.pkrec{padding:0 20px}}
 .zview{position:fixed;inset:0;z-index:60;background:#050403;display:flex;flex-direction:column}.zview[hidden]{display:none}
 .zbar{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 12px;flex-wrap:wrap}.zbar span{margin-right:auto;font-size:13px;color:#bfb39b}
 .zbar button{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(216,184,120,.5);background:rgba(255,248,235,.06);color:#efe6d2;font-size:15px;cursor:pointer}
@@ -338,6 +346,7 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <p class="lead">제품만 넣으면 고객용 견적이 바로 나와요.</p></div><img class="gn-jewel gn-sm" src="img/couple.webp" alt="" aria-hidden="true"></div>
 
 
+<button type="button" class="pkgo" id="pkOpen"><b>제품 찾기 · 추천</b><span>재고·카다로그에서 검색하거나 랜덤으로 추천받기</span></button>
 <div class="box mbox"><div class="mrow"><label for="mpct" class="ml">마진</label><div class="mfield"><input id="mpct" inputmode="decimal" value="20"><span>%</span></div><div class="btns qm" id="qm"><button type="button" data-qm="5">5%</button><button type="button" data-qm="10">10%</button><button type="button" data-qm="15">15%</button><button type="button" data-qm="20">20%</button><button type="button" data-qm="30">30%</button></div></div><p class="note" id="mNote" style="margin:8px 0 0" hidden>매장 설정의 다른 마진 방식을 쓰는 중이에요. % 칸이나 버튼을 쓰면 %로 바뀌어요.</p></div>
 <div class="box"><h2>제품</h2><div id="items"></div>
 <div class="btns" style="margin-top:12px"><button id="add">+ 제품 추가</button><button id="addPair" type="button">+ 커플 한 쌍</button></div></div>
@@ -375,6 +384,7 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <div class="wrap" id="salesView" hidden style="grid-template-columns:minmax(0,1fr)"><div>
 <div class="ihead"><div><h1>장부</h1><p class="lead" style="margin:0" id="ledLead">견적이나 재고에서 "판매 확정"을 누르면 여기 남고 재고가 빠져요.</p></div></div>
 <div class="chips seg" id="ledSeg"><button type="button" data-led="sale" class="on">판매</button><button type="button" data-led="buy">매입</button><button type="button" data-led="ord">주문·수리</button><button type="button" data-led="vend">거래처</button><button type="button" data-led="cash">금·현금</button></div>
+<button type="button" class="pkgo" id="pkOpen2"><b>제품 찾기 · 추천</b><span>재고에서 골라 바로 판매하기</span></button>
 <div class="btns" id="vNewW" hidden style="margin-bottom:12px"><button class="main" id="vlNew" type="button">+ 거래처 장부 쓰기</button><button id="vNew" type="button">+ 거래처 등록</button></div>
 <div class="btns" id="xNewW" hidden style="margin-bottom:12px"><button class="main" id="xNew" type="button">+ 기타 들어옴·나감</button></div>
 <div class="btns" id="oNewW" hidden style="margin-bottom:12px"><button class="main" id="oNew" type="button">+ 주문·수리 접수</button></div>
@@ -521,6 +531,13 @@ body.noboard header.top #psrc,body.noboard header.top .pin{display:none!importan
 <div class="row"><div><label for="x_memo">내용</label><input id="x_memo" autocomplete="off" placeholder="예: 은행 입금, 택배비, 고금 정련 맡김"></div><div><label for="x_d">날짜</label><input id="x_d" type="date"></div></div>
 <div class="sfoot"><div class="btns"><button class="main" id="x_save" type="button">저장</button><button class="x" id="x_del" type="button" hidden>삭제</button></div><div class="msg" id="x_msg"></div></div>
 </div></div>
+<div class="sheet pks" id="pksheet" hidden><div class="spanel" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+<div class="shead"><h2 id="pkTitle">제품 찾기 · 추천</h2><button class="x" id="pk_close" type="button">닫기</button></div>
+<div class="chips seg" id="pk_src"><button type="button" data-ps="inv" class="on">매장 재고</button><button type="button" data-ps="cat">카다로그</button></div>
+<div class="chips" id="pk_types"></div>
+<div class="pkbar"><input id="pk_q" type="search" autocomplete="off" aria-label="검색" placeholder="품번 · 브랜드 · 스톤 검색"><button type="button" class="pkrec" id="pk_rec">추천</button></div>
+<div id="pk_card" hidden></div><div id="pk_listw"><p class="note" id="pk_cnt"></p><div class="igrid" id="pk_list"></div><div class="btns" style="margin:12px 0 20px"><button type="button" id="pk_more" hidden>더 보기</button></div></div>
+</div></div>
 <div class="sheet" id="gsheet" hidden><div class="spanel" role="dialog" aria-modal="true" aria-labelledby="gsTitle">
 <div class="shead"><h2 id="gsTitle">모델 등록</h2><button class="x" id="g_close" type="button">닫기</button></div>
 <label class="phbox" for="g_ph"><img id="g_img" alt="모델 사진" hidden><span id="g_phmsg">모델 사진 추가</span></label><input type="file" id="g_ph" accept="image/*" hidden>
@@ -644,7 +661,7 @@ function drawItems(){
  $('items').innerHTML=items.map((it,i)=>`<div class="item" data-i="${i}">
  <div class="ih"><span class="iht">제품 ${i+1}<select id="t${i}" data-f="t" aria-label="제품 종류" class="tsel${it.t?' on':''}"><option value="">종류 고르기</option>${QTYPES.map(t=>`<option${it.t===t?' selected':''}>${t}</option>`).join('')}</select></span>${items.length>1?`<button class="x" data-del="${i}" aria-label="제품 ${i+1} 지우기">지우기</button>`:''}</div>
  <div class="row"><div><label for="n${i}">이름</label><input id="n${i}" data-f="name" value="${esc(it.name)}" placeholder="예: 반지"></div>
- <div><label for="k${i}">순도</label><select id="k${i}" data-f="k">${[['14','14K'],['18','18K'],['24','순금']].map(([v,t])=>`<option value="${v}"${it.k===v?' selected':''}>${t}</option>`).join('')}</select></div></div>
+ <div><label for="k${i}">순도</label><select id="k${i}" data-f="k">${[['14','14K'],['18','18K'],['24','순금'],...(['14','18','24'].includes(String(it.k))?[]:[[it.k||'',kName(it.k)||'재질 없음']])].map(([v,t])=>`<option value="${v}"${it.k===v?' selected':''}>${t}</option>`).join('')}</select></div></div>
  <div class="row"><div><label for="w${i}">중량</label><input id="w${i}" data-f="w" inputmode="decimal" value="${esc(it.w)}"></div>
  <div><label for="u${i}">중량 단위</label><select id="u${i}" data-f="u"><option value="g"${it.u==='g'?' selected':''}>g (그램)</option><option value="don"${it.u==='don'?' selected':''}>돈 (3.75g)</option></select></div>
  <div class="szc"><label for="z${i}">고객 사이즈 (선택)</label><div class="szw"><input id="z${i}" data-f="sz" value="${esc(it.sz||'')}" placeholder="예: 12호 · 17cm"><button type="button" class="szb${it.sz==='기성'?' on':''}" data-szk="${i}">기성</button></div></div></div>
@@ -665,7 +682,7 @@ function calc(list=items){
  const sub=lines.reduce((a,b)=>a+b.sum,0),cost=lines.reduce((a,b)=>a+b.cost,0),vat=$('vat').value==='add'?rd(sub*0.1/r)*r:0,total=sub+vat;
  return{lines,sub,vat,total,per,cost};
 }
-const kName=k=>({14:'14K',18:'18K',24:'순금',PT:'백금',S:'은'})[k];
+const kName=k=>({14:'14K',18:'18K',24:'순금',PT:'백금',S:'은'})[k]||'';
 function lossHint(){rInfo();return;const e=document.getElementById('lossH');if(!e)return;const l=num($('loss').value)/100;e.textContent=`판매 함량: 14K ${+(num($('p14').value)*(1+l)).toFixed(4)}% · 18K ${+(num($('p18').value)*(1+l)).toFixed(4)}% · 순금 ${num($('p24').value)}% (해리 없음)`}
 function render(){lossHint();
  const c=calc();if($('minit'))$('minit').textContent=won(c.total);const _c=c,d=$('detail').checked,today=new Date(),ds=`${today.getFullYear()}. ${today.getMonth()+1}. ${today.getDate()}.`;
@@ -885,10 +902,11 @@ $('s_del').onclick=()=>{if(!sDelArm){sDelArm=true;$('s_del').textContent='한 �
 $('ordNow').onclick=()=>{const c=calc(),L=c.lines.filter(l=>l.g||l.sum);if(!L.length||!c.total){$('msg').textContent='제품 중량을 먼저 넣어 주세요.';return}const k=L[0].k;openOrd(null,{kind:'order',title:L.map(l=>`${kName(l.k)||''} ${l.name||'제품'}`.trim()).join(', '),price:c.total,t:L[0].t||'',sz:L.map(l=>l.sz).filter(Boolean).join(' · '),mk:['14','18','24'].includes(String(k))?String(k):'',st:(L[0].stones||[]).map(stLabel).join(', ')})};
 $('sellNow').onclick=()=>{const c=calc();const L=c.lines.filter(l=>l.g||l.sum);if(!L.length||!c.total){$('msg').textContent='제품 중량을 먼저 넣어 주세요.';return}
  openSale({from:'quote',items:L.map(l=>({name:l.name||'제품',t:l.t||'',sz:l.sz||'',k:l.k,g:l.g,st:(l.stones||[]).map(stLabel).join(', '),price:l.sum,cost:l.cost,invId:l.invId||''})),list:c.total,total:c.total,cost:c.cost})};
-$('f_sell').onclick=()=>{const it=inv.find(x=>x.id===editId);if(!it)return;if(num(it.q)<=0){$('f_msg').textContent='수량이 0개라 판매할 수 없어요.';return}const c=calc([{k:it.k,w:it.w,u:'g',labor:it.l,etc:it.e,stones:it.sts}]),l=c.lines[0];closeSheet();
- const fc=num(it.rc)||l.cost,gp=isGP(it),og=num(it.og),op=gp?(num(it.rc)&&l.cost?Math.round(num(it.rc)*c.total/l.cost/ru())*ru():0):num(it.tg),bs=op?{og,ng:l.gold,op,np:gp?invTag(it):og?Math.round((op-og+l.gold)/ru())*ru():c.total,pick:gp?'now':'old',gp}:null,fp=bs?(bs.pick==='now'?bs.np:op):c.total;  openSale({from:'inv',basis:bs,items:[{name:`${it.t||'제품'} ${it.m||''}`.trim(),t:it.t||'',sz:it.sz||'',k:it.k,g:l.g,st:it.st||'',price:fp,cost:fc,invId:it.id}],list:fp,total:fp,cost:fc})};
+$('f_sell').onclick=()=>{const it=inv.find(x=>x.id===editId);if(!it)return;if(num(it.q)<=0){$('f_msg').textContent='수량이 0개라 판매할 수 없어요.';return}sellInv(it)};
+function sellInv(it){const c=calc([{k:it.k,w:it.w,u:'g',labor:it.l,etc:it.e,stones:it.sts}]),l=c.lines[0];closeSheet();
+ const fc=num(it.rc)||l.cost,gp=isGP(it),og=num(it.og),op=gp?(num(it.rc)&&l.cost?Math.round(num(it.rc)*c.total/l.cost/ru())*ru():0):num(it.tg),bs=op?{og,ng:l.gold,op,np:gp?invTag(it):og?Math.round((op-og+l.gold)/ru())*ru():c.total,pick:gp?'now':'old',gp}:null,fp=bs?(bs.pick==='now'?bs.np:op):c.total||invTag(it);  openSale({from:'inv',basis:bs,items:[{name:`${it.t||'제품'} ${it.m||''}`.trim(),t:it.t||'',sz:it.sz||'',k:it.k,g:l.g,st:it.st||'',price:fp,cost:fc,invId:it.id}],list:fp,total:fp,cost:fc})}
 function inPer(x){const d=new Date(x.at),n=new Date();if(sPer==='range'){const a=$('sp_d1').value,b=$('sp_d2').value,k=locD(d);return (!a||k>=a)&&(!b||k<=b)}if(sPer==='today')return d.toDateString()===n.toDateString();if(sPer==='month')return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth();return true}
-function renderSales(){document.querySelectorAll('#ledSeg [data-led]').forEach(b=>b.classList.toggle('on',b.dataset.led===led));$('ledLead').textContent=led==='buy'?'매입 계산에서 "매입 확정"을 누르면 여기 남아요.':'견적이나 재고에서 "판매 확정"을 누르면 여기 남고 재고가 빠져요.';$('sexp').textContent=led==='buy'?'매입 엑셀로 복사':led==='ord'?'주문·수리 엑셀로 복사':led==='vend'?'거래처 엑셀로 복사':'판매 엑셀로 복사';document.querySelectorAll('#sper [data-sp2]').forEach(b=>b.classList.toggle('on',b.dataset.sp2===sPer));$('oNewW').hidden=led!=='ord';$('oflt').hidden=led!=='ord';$('omore').hidden=led!=='ord';$('oselw').hidden=led!=='ord';if(led!=='ord'){$('oselbar').innerHTML=''}$('sper').hidden=led==='ord'||led==='vend';$('sprng').hidden=$('sper').hidden||sPer!=='range';$('sflt').hidden=led!=='sale';$('sexp').hidden=led==='cash';$('vNewW').hidden=led!=='vend';$('xNewW').hidden=led!=='cash';if(led==='vend'){$('ledLead').textContent='제조사·도매처에서 물건 받은 것과 갚은 것을 적으면 거래처별 외상(순금 g·금액)이 계산돼요.';renderVend();return}if(led==='cash'){$('ledLead').textContent='판매·매입·거래처 장부에서 금과 돈이 들어오고 나간 걸 자동으로 모아요. 그 밖의 것은 "기타"로 적어요.';renderCash();return}if(led==='ord'){$('ledLead').textContent='맞춤 주문과 수리를 접수부터 찾아갈 때까지 관리해요. 선금·잔금은 판매 장부에 같이 남아요.';renderOrds();return}if(led==='buy'){renderBuys();return}
+function renderSales(){document.querySelectorAll('#ledSeg [data-led]').forEach(b=>b.classList.toggle('on',b.dataset.led===led));$('ledLead').textContent=led==='buy'?'매입 계산에서 "매입 확정"을 누르면 여기 남아요.':'견적이나 재고에서 "판매 확정"을 누르면 여기 남고 재고가 빠져요.';$('sexp').textContent=led==='buy'?'매입 엑셀로 복사':led==='ord'?'주문·수리 엑셀로 복사':led==='vend'?'거래처 엑셀로 복사':'판매 엑셀로 복사';document.querySelectorAll('#sper [data-sp2]').forEach(b=>b.classList.toggle('on',b.dataset.sp2===sPer));$('pkOpen2').hidden=led!=='sale';$('oNewW').hidden=led!=='ord';$('oflt').hidden=led!=='ord';$('omore').hidden=led!=='ord';$('oselw').hidden=led!=='ord';if(led!=='ord'){$('oselbar').innerHTML=''}$('sper').hidden=led==='ord'||led==='vend';$('sprng').hidden=$('sper').hidden||sPer!=='range';$('sflt').hidden=led!=='sale';$('sexp').hidden=led==='cash';$('vNewW').hidden=led!=='vend';$('xNewW').hidden=led!=='cash';if(led==='vend'){$('ledLead').textContent='제조사·도매처에서 물건 받은 것과 갚은 것을 적으면 거래처별 외상(순금 g·금액)이 계산돼요.';renderVend();return}if(led==='cash'){$('ledLead').textContent='판매·매입·거래처 장부에서 금과 돈이 들어오고 나간 걸 자동으로 모아요. 그 밖의 것은 "기타"로 적어요.';renderCash();return}if(led==='ord'){$('ledLead').textContent='맞춤 주문과 수리를 접수부터 찾아갈 때까지 관리해요. 선금·잔금은 판매 장부에 같이 남아요.';renderOrds();return}if(led==='buy'){renderBuys();return}
 sfFill();const fq=$('sf_q').value.trim().toLowerCase(),fs=$('sf_s').value,fk=$('sf_k').value;const rows=sales.filter(x=>inPer(x)&&(!fs||(x.staff||'')===fs)&&(!fk||(x.items||[]).some(y=>y.k===fk))&&(!fq||[x.cust,...(x.items||[]).map(y=>y.name+' '+snOf(y))].join(' ').toLowerCase().includes(fq))).sort((a,b)=>a.at<b.at?1:-1),sum=a=>a.reduce((s,x)=>s+num(x.total),0),n=new Date();
  const td=sales.filter(x=>new Date(x.at).toDateString()===n.toDateString()),mo=sales.filter(x=>{const d=new Date(x.at);return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()}),mg=mo.reduce((s,x)=>s+(num(x.cost)?num(x.total)-num(x.cost):0),0);
  $('sstats').innerHTML=`<div><span>오늘 매출</span><b>${won(sum(td))}</b></div><div><span>오늘 판매</span><b>${td.length}건</b></div><div><span>이번 달 매출</span><b>${won(sum(mo))}</b></div><div><span>이번 달 마진</span><b>${won(mg)}</b></div>`;
@@ -1230,6 +1248,63 @@ async function catFill(c,fresh){if(fresh||!$('o_title').value.trim())$('o_title'
  if(c.ph&&!oPhoto&&!(oEdit&&oEdit.ph)){try{const b=await PDB.get(pkey(c.id));if(b){oPhoto=b;$('o_img').src=URL.createObjectURL(b);$('o_img').hidden=false;$('o_phmsg').hidden=true}}catch(x){}}}
 $('g_ord').onclick=()=>{const c=gEdit;if(!c)return;closeCat();openOrd(null,{kind:'order'});catFill(c,true)};
 $('o_cat').addEventListener('change',()=>{const v=$('o_cat').value.trim(),c=cats.find(x=>x.m===v);if(c)catFill(c,false)});
+/* 제품 찾기 · 추천 (손님 앞에서 보는 화면이라 원가·거래처는 보여 주지 않음) */
+let pkSrc='inv',pkType='전체',pkN=40,pkDeck=[],pkTot=0,pkHist=[],pkAt=-1,pkTimer=null;
+const pkInv=()=>pkSrc==='inv',pkFind=id=>(pkInv()?inv:cats).find(x=>x.id===id);
+const pkBase=()=>pkInv()?inv.filter(x=>!['sold','del','ret'].includes(x.s)&&num(x.q)>0):cats;
+const pkText=x=>(pkInv()?[x.m,x.st,x.sn,x.sr,x.ss,x.sz,x.v,x.memo,x.t,x.c,kName(x.k),x.lab,x.cn,x.case,x.kd,brOf(x),mnOf(x),x.set,(catOf(x.m)||{}).set]:[x.m,x.t,x.c,kName(x.k),x.vend,x.memo,x.br,x.mn,x.set]).join(' ').toLowerCase();
+function pkRows(){const q=$('pk_q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);return pkBase().filter(x=>{if(pkType!=='전체'&&x.t!==pkType)return false;if(!q.length)return true;const t=pkText(x);return q.every(w=>t.includes(w))})}
+// 추천은 지금 매장에 있는 것만: 주문·수리·대여 중인 것과 매입한 고금은 뺌
+const pkCan=x=>!pkInv()||(x.s==='stock'&&!/^고금( |$)/.test(x.m||''));
+const pkPrice=x=>pkInv()?invTag(x):num(x.w)?calc([{k:x.k||'14',w:x.w,u:'g',labor:x.l,etc:x.e,stones:[]}]).total:0;
+const pkStoneGap=x=>!pkInv()&&!num(x.e)&&/스톤|다이아|큐빅|메인|보조/.test(x.memo||'');
+const pkSpec=x=>[kName(x.k),x.c,num(x.w)?gD(x.w):''].filter(Boolean).join(' · ');
+const pkImg=x=>!x.ph&&TIMG[x.t]?`img/${TIMG[x.t]}.webp`:'';
+function pkShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// 같은 모델은 한 번만, 사진 있는 제품 먼저, 다 돌기 전에는 겹치지 않게
+function pkFill(){const seen=new Set(),a=pkShuffle(pkRows().filter(pkCan)).sort((x,y)=>(y.ph?1:0)-(x.ph?1:0)).filter(x=>{const k=pkInv()&&x.m?[x.m,x.k,x.c].join('|'):x.id;if(seen.has(k))return false;seen.add(k);return true}).map(x=>x.id);
+ if(a.length>1&&a[0]===pkHist[pkAt])a.push(a.shift());pkDeck=a;pkTot=a.length}
+function pkReset(){pkDeck=[];pkHist=[];pkAt=-1;pkTot=0}
+function pkStop(){clearInterval(pkTimer);pkTimer=null;const b=$('pk_auto');if(b)b.textContent='자동 넘기기'}
+function pkNext(){if(pkAt<pkHist.length-1)pkAt++;else{if(!pkDeck.length)pkFill();if(!pkDeck.length){pkStop();$('pk_listw').hidden=true;$('pk_card').hidden=false;$('pksheet').classList.add('oncard');$('pk_card').innerHTML='<p class="note" style="padding:18px 4px">추천할 제품이 없어요. 다른 종류를 고르거나 검색어를 지워 주세요.</p>';return}pkHist.push(pkDeck.shift());pkAt=pkHist.length-1}pkShow(pkHist[pkAt],true)}
+function pkShow(id,rec){const x=pkFind(id);if(!x)return;const I=pkInv(),p=pkPrice(x),br=I?brOf(x):x.br,mn=I?mnOf(x):x.mn,same=I&&x.m?pkBase().filter(y=>y.m===x.m).length:0;
+ $('pk_listw').hidden=true;$('pk_card').hidden=false;$('pksheet').classList.add('oncard');
+ $('pk_card').innerHTML=`<div class="pkhd"><span>${rec?`${pkType==='전체'?'':esc(pkType)+' '}추천 · ${pkTot}개 중 ${(pkAt%Math.max(1,pkTot))+1}번째`:'고른 제품'}</span><button type="button" class="x" data-pa="list">목록 보기</button></div>
+<button type="button" class="pkph" data-pa="zoom" aria-label="사진 크게 보기">${x.ph?'<span>사진 불러오는 중</span>':pkImg(x)?`<img src="${pkImg(x)}" alt="" style="opacity:.5">`:'<span>사진 없음</span>'}</button>
+<div class="pkinfo"><div><h3>${esc([br,mn].filter(Boolean).join(' ')||`${x.t||'제품'} ${x.m||''}`.trim())}</h3>${br||mn?`<p>${esc([x.t,x.m].filter(Boolean).join(' · '))}</p>`:''}<p>${esc(pkSpec(x))}${x.sz?' · 사이즈 '+esc(x.sz):''}</p>${x.st?`<p>${esc(x.st)}</p>`:''}${I&&x.lab?`<p>감정서 ${esc(x.lab)}</p>`:''}${I&&x.s!=='stock'?`<p>${STAT[x.s]||''}</p>`:''}${same>1?`<button type="button" class="x" style="padding:0" data-pa="same">같은 모델 ${same}개 모두 보기</button>`:''}</div><div class="pkp">${p?`<b>${won(p)}</b><small>오늘 시세 기준${pkStoneGap(x)?'<br>스톤 값이 빠진 금액일 수 있어요':''}</small>`:'<small>가격 정보 없음</small>'}</div></div>
+<div class="pkft"><div class="pknav"><button type="button" data-pa="prev"${rec&&pkAt>0?'':' disabled style="opacity:.4"'}>이전</button><button type="button" class="pkrec" data-pa="next">${rec?'다른 추천':'추천 보기'}</button><button type="button" id="pk_auto" data-pa="auto">${pkTimer?'멈추기':'자동 넘기기'}</button></div>
+<div class="pkact"><button type="button" data-pa="quote">견적에 넣기</button>${I?(x.s==='stock'?'<button type="button" data-pa="sell">판매 확정</button>':''):'<button type="button" data-pa="ord">주문 접수</button>'}</div></div>`;
+ const c=$('pk_card');c.dataset.id=id;if(x.ph)photoURL(id).then(u=>{const b=c.querySelector('.pkph');if(c.dataset.id!==id||!b)return;b.innerHTML=u?`<img src="${u}" alt="${esc(x.m||'제품')}">`:'<span>사진을 불러오지 못했어요</span>'});
+ if(rec&&pkDeck[0]){const n=pkFind(pkDeck[0]);if(n&&n.ph)photoURL(n.id)}}
+function pkList(){pkStop();const rows=pkRows(),all=pkBase();$('pk_card').hidden=true;$('pksheet').classList.remove('oncard');$('pk_card').dataset.id='';$('pk_listw').hidden=false;pkChips(all);
+ $('pk_cnt').textContent=`${rows.length.toLocaleString()}개`;$('pk_more').hidden=rows.length<=pkN;
+ $('pk_list').innerHTML=rows.length?rows.slice(0,pkN).map(x=>{const br=pkInv()?brOf(x):x.br,mn=pkInv()?mnOf(x):x.mn,p=pkPrice(x);return `<button type="button" class="ic2" data-pk="${esc(x.id)}"><span class="ph${x.ph?'':' ph0'}" data-pkp="${esc(x.id)}"${pkImg(x)?` style="background-image:url('${pkImg(x)}')"`:''}>${x.ph||TIMG[x.t]?'':`<i>${esc((x.t||'기').slice(0,1))}</i>`}</span><span class="meta"><b>${esc(x.m||'품번 없음')}</b>${br||mn?`<span>${esc([br,mn].filter(Boolean).join(' · '))}</span>`:''}<span>${esc([x.t,pkSpec(x),x.sz].filter(Boolean).join(' · '))}</span>${x.st?`<span>${esc(x.st)}</span>`:''}</span><span class="pr">${p?`<b>${won(p)}</b>`:''}<small>${pkInv()?(x.s!=='stock'?STAT[x.s]||'':num(x.q)>1?num(x.q)+'개':''):pkStoneGap(x)?'스톤 값 별도':''}</small></span></button>`}).join(''):`<p class="note" style="padding:18px 4px">${all.length?'조건에 맞는 제품이 없어요.':pkInv()?'아직 등록한 재고가 없어요.':'아직 등록한 카다로그가 없어요.'}</p>`;
+ $('pk_list').querySelectorAll('[data-pkp]').forEach(async el=>{const x=pkFind(el.dataset.pkp);if(!x||!x.ph)return;const u=await photoURL(x.id);if(u)el.style.backgroundImage=`url("${u}")`})}
+function pkChips(all){$('pk_types').innerHTML=['전체',...TYPES].map(t=>`<button type="button" class="${t===pkType?'on':''}" data-pt="${t}">${t} ${(t==='전체'?all:all.filter(x=>x.t===t)).length}</button>`).join('')}
+function openPk(){pkReset();pkN=40;$('pk_q').value='';$('pksheet').hidden=false;document.body.style.overflow='hidden';pkList();$('pksheet').querySelector('.spanel').scrollTop=0}
+function closePk(){pkStop();$('pksheet').hidden=true;document.body.style.overflow=''}
+function pkQuote(x){const I=pkInv();if(I){const n=items.filter(y=>y.invId===x.id).length;if(n&&n>=num(x.q)){closePk();show('tSell');$('msg').textContent='이미 견적에 들어 있는 제품이에요.';return}}
+ // 시세로 계산 못 하는 옮긴 재고(백금·은·중량 0)는 재고 판매가와 같게 산 값을 원가로
+ const flat=I&&isGP(x)&&!(['14','18','24'].includes(String(x.k))&&num(x.w)>0)&&num(x.rc);
+ const it={...blank(),name:`${x.t||'제품'} ${x.m||''}`.trim(),k:I?x.k||'':x.k||'14',w:num(x.w)?String(num(x.w)):'',t:x.t||'',tSet:!!x.t,sz:I?x.sz||'':'',labor:fmtW(flat||x.l),etc:flat?'':fmtW(x.e),stones:flat?[]:JSON.parse(JSON.stringify((I&&x.sts)||[]))};if(I)it.invId=x.id;
+ const f=items[0],empty=items.length===1&&!f.invId&&!(f.stones||[]).length&&!num(f.etc)&&((!num(f.w)&&!num(f.labor))||(f.name==='반지'&&f.w==='2.5'&&f.labor==='60,000'));if(empty)items=[it];else items.push(it);
+ closePk();show('tSell');drawItems();render();drawSaved();const p=pkPrice(x),q=calc([it]).total;$('msg').textContent=`"${it.name}"을 견적에 넣었어요.`+(I&&p!==q?` 재고 판매가는 ${won(p)}인데, 견적은 오늘 시세와 마진으로 다시 계산해요.`:'');
+ const el=$('ic'+(items.length-1));if(el)el.closest('.item').scrollIntoView({block:'center',behavior:'smooth'})}
+$('pkOpen').onclick=openPk;$('pkOpen2').onclick=openPk;$('pk_close').onclick=closePk;
+$('pksheet').addEventListener('click',e=>{if(e.target===$('pksheet'))closePk()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pksheet').hidden)closePk()});
+$('pk_src').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(!b||b.dataset.ps===pkSrc)return;pkSrc=b.dataset.ps;document.querySelectorAll('#pk_src [data-ps]').forEach(x=>x.classList.toggle('on',x===b));pkReset();pkN=40;pkList()});
+$('pk_types').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;const card=!$('pk_card').hidden;pkType=b.dataset.pt;pkReset();pkN=40;if(card){pkChips(pkBase());pkNext()}else pkList()});
+$('pk_q').addEventListener('input',e=>{e.stopPropagation();pkReset();pkN=40;pkList()});
+$('pk_rec').onclick=()=>{pkStop();pkNext()};
+$('pk_more').onclick=()=>{pkN+=40;pkList()};
+$('pk_list').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b){pkShow(b.dataset.pk,false);$('pksheet').querySelector('.spanel').scrollTop=0}});
+$('pk_card').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa,x=pkFind($('pk_card').dataset.id);
+ if(a==='auto'){if(pkTimer)pkStop();else{pkTimer=setInterval(()=>{if(!document.hidden&&$('zview').hidden)pkNext()},4000);pkNext()}return}
+ pkStop();if(a==='next')pkNext();else if(a==='prev'){if(pkAt>0)pkShow(pkHist[--pkAt],true)}else if(a==='list')pkList();else if(!x)return;
+ else if(a==='zoom'){const im=b.querySelector('img');if(im&&x.ph&&window.zoomPhoto)zoomPhoto(im)}
+ else if(a==='same'){$('pk_q').value=x.m;pkType='전체';pkReset();pkList()}
+ else if(a==='quote')pkQuote(x);else if(a==='sell'){closePk();sellInv(x)}else if(a==='ord'){closePk();openOrd(null,{kind:'order'});catFill(x,true)}});
 /* 엑셀 파일 받기·올리기 (.xlsx 직접 만들고 읽음, 외부 라이브러리 없음) */
 let XFN=null;
 function XF(t){if(!XFN)return false;const n=XFN;XFN=null;try{dlXlsx(t,n.name);$(n.msg).textContent=`"${n.name}" 엑셀 파일을 받았어요. (내려받기 폴더 확인)`}catch(x){$(n.msg).textContent='파일 만들기에 실패했어요: '+(x.message||x)}return true}
