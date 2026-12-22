@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>골드로그 관리자</title><link rel="icon" type="image/png" href="icons/favicon-48.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="골드로그 관리자"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="robots" content="noindex"><meta name="theme-color" content="#0e0c09">
+<style>
+:root{--bg:#0e0c09;--card:#17140f;--line:rgba(201,164,92,.28);--gold:#c9a45c;--tx:#efe7d6;--mut:#a89c85;--red:#e07a6a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+.brand{font-family:Georgia,serif;letter-spacing:.32em;color:var(--gold);font-size:20px}
+h1{font-weight:500;font-size:26px;margin:14px 0 4px}p.m{color:var(--mut);margin:0 0 18px;font-size:14px}
+input,select,button{font:inherit;color:var(--tx);background:#0b0a07;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+button{cursor:pointer;background:transparent}button.main{background:linear-gradient(#e6c987,#b8914a);color:#1a140a;border:0;font-weight:600}
+button.red{border-color:rgba(224,122,106,.6);color:var(--red)}button:disabled{opacity:.5}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>div{flex:1;min-width:180px}
+.msg{color:var(--gold);min-height:1.4em;font-size:14px;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.stats span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut)}.stats b{color:var(--tx)}
+.mem h2{font-size:17px;margin:0;font-weight:600}.mem .em{color:var(--mut);font-size:14px;word-break:break-all}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin-left:6px;border:1px solid var(--line);color:var(--gold);vertical-align:2px}
+.tag.wait{color:#1a140a;background:var(--gold);border-color:var(--gold)}.box.mem.wait{border-color:var(--gold)}
+.tag.bad{color:var(--red);border-color:rgba(224,122,106,.6)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts input[type=date]{padding:7px 10px}
+.acc{margin-top:10px;font-size:14px;color:var(--mut)}.acc a{color:var(--gold)}
+#q{width:100%;margin:0 0 12px}
+</style></head><body><div class="w">
+<div class="brand">GOLDLOG</div>
+<section id="login"><h1>관리자 로그인</h1><p class="m">관리자로 등록된 계정만 들어올 수 있어요. 회원 장부 내용은 여기서 보이지 않아요.</p>
+<form class="box" id="lf"><div class="row"><div><label for="le">이메일</label><input id="le" type="email" autocomplete="email" required></div><div><label for="lp">비밀번호</label><input id="lp" type="password" autocomplete="current-password" required></div><div style="flex:0"><button class="main">로그인</button></div></div><div class="msg" id="lm"></div></form></section>
+<section id="panel" hidden><div class="top"><h1>매장 관리</h1><button id="out" type="button">로그아웃</button></div>
+<p class="m">매장 이름·사장 이메일·기간·상태만 보여요. 장부를 보려면 "열람 요청"을 보내세요. 매장 사장님이 허락하면 매장 화면 그대로 보고 고칠 수 있고(바꾼 내역은 매장에 보여요), 사장님이나 관리자가 "열람 취소"를 누르면 바로 끝나요.</p>
+<div class="stats" id="stats"></div><input id="q" placeholder="매장 이름이나 이메일로 찾기"><div id="list"></div></section>
+</div>
+<script src="../supabase.js"></script><script src="../config.js"></script>
+<script>
+(()=>{const C=window.GN_CONFIG||{},$=id=>document.getElementById(id);
+if(!C.url||!C.key){$('lm').textContent='서버 설정(config.js)이 아직 비어 있어요.';return}
+const sb=supabase.createClient(C.url,C.key);let M=[],A=[],ME='',MY=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=x=>{const t=new Date(x);return `${t.getFullYear()}.${t.getMonth()+1}.${t.getDate()}`};
+const dt=x=>{const t=new Date(x);return `${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`};
+const ymd=x=>{const t=new Date(x);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+async function start(){const{data:{session}}=await sb.auth.getSession();if(!session)return;
+ const{data}=await sb.from('gn_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+ if(!data){$('lm').textContent='관리자로 등록된 계정이 아니에요.';await sb.auth.signOut();return}
+ ME=session.user.id;$('login').hidden=true;$('panel').hidden=false;load()}
+async function load(){const[m,a,f]=await Promise.all([sb.from('gn_store').select('*').order('created_at',{ascending:false}),sb.from('gn_req').select('*').order('id',{ascending:false}),sb.from('gn_staff').select('store_id,role,email')]);
+ const F=f.data||[];
+ M=(m.data||[]).sort((p,q)=>(p.approved===false?0:1)-(q.approved===false?0:1)).map(x=>({...x,user_id:x.id,shop:x.name,email:(F.find(y=>y.store_id===x.id&&y.role==='owner')||{}).email||'(사장 없음)',n:F.filter(y=>y.store_id===x.id).length}));A=(a.data||[]).map(r=>({...r,member:r.store_id}));draw()}
+function state(x){if(x.approved===false)return['승인 대기','wait'];if(x.banned)return['정지','bad'];if(x.until&&new Date(x.until)<new Date())return['기간 끝','bad'];return['사용 중','']}
+function draw(){const q=$('q').value.trim().toLowerCase(),now=new Date();
+ const live=M.filter(x=>state(x)[0]==='사용 중').length;
+ const wait=M.filter(x=>x.approved===false).length;
+ $('stats').innerHTML=`<span>전체 <b>${M.length}</b></span>${wait?`<span style="border-color:var(--gold);color:var(--gold)">승인 대기 <b>${wait}</b></span>`:''}<span>사용 중 <b>${live}</b></span><span>정지·만료 <b>${M.length-live-wait}</b></span>`;
+ $('list').innerHTML=M.filter(x=>!q||(x.shop+' '+x.email).toLowerCase().includes(q)).map(x=>{const[s,c]=state(x);
+  const ac=A.find(r=>r.member===x.user_id&&(r.status==='pending'||r.status==='approved'));
+  const accTxt=!ac?'':ac.status==='pending'?`열람 요청 보냄 (${dt(ac.requested_at)}) · 회원 허락 기다리는 중 <button data-a="end">요청 취소</button>`:`열람 허락됨 (${dt(ac.answered_at)}) · <a target="_blank" href="../index.html?view=${x.user_id}">회원 화면 열기 (보고 고치기)</a> <button data-a="end">열람 취소</button>`;
+  return `<div class="box mem ${c==='wait'?'wait':''}" data-id="${x.user_id}"><h2>${esc(x.shop||'(이름 없음)')}<span class="tag ${c}">${s}</span></h2><div class="em">사장 ${esc(x.email)} · 사람 ${x.n}명 · 가입 ${d(x.created_at)} · 기간 ${x.until?d(x.until)+'까지':'무제한'}</div>
+  ${c==='wait'?'<div class="acts"><button class="main" data-a="ok">가입 승인</button><span class="em" style="align-self:center">승인 전에는 이 매장이 앱을 쓸 수 없어요. 모르는 가입이면 탈퇴를 누르세요.</span></div>':''}
+  <div class="acts"><input type="date" data-f="until" value="${x.until?ymd(x.until):''}" aria-label="사용 기한"><button data-a="until">기한 저장</button><button data-a="unlim">무제한</button>
+  <button data-a="ban" class="${x.banned?'':'red'}">${x.banned?'정지 풀기':'정지'}</button><button data-a="req">열람 요청</button><button data-a="del" class="red">탈퇴</button></div>
+  <div class="acc">${accTxt}</div></div>`}).join('')||'<p class="m">매장이 없어요.</p>'}
+$('q').oninput=draw;
+$('list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const box=b.closest('[data-id]'),id=box.dataset.id,x=M.find(m=>m.user_id===id),a=b.dataset.a,acc=box.querySelector('.acc');let r;
+ if(a==='until'){const v=box.querySelector('[data-f=until]').value;if(!v){acc.textContent='날짜를 먼저 고르세요.';return}r=await sb.rpc('gn_admin_set',{p_store:id,p_until:new Date(v+'T23:59:59').toISOString(),p_unlimited:false,p_banned:null})}
+ if(a==='ok')r=await sb.rpc('gn_admin_approve',{p_store:id});
+ if(a==='unlim')r=await sb.rpc('gn_admin_set',{p_store:id,p_until:null,p_unlimited:true,p_banned:null});
+ if(a==='ban')r=await sb.rpc('gn_admin_set',{p_store:id,p_until:null,p_unlimited:false,p_banned:!x.banned});
+ if(a==='req'){if(!box.querySelector('.rq')){acc.innerHTML=`<div class="rq row" style="margin-top:6px"><div><label>사유 (회원에게 보여요)</label><input data-f="rs" placeholder="예: 재고 화면 오류 문의 확인"></div><div style="flex:0"><button class="main" data-a="send">요청 보내기</button></div></div>`}return}
+ if(a==='send')r=await sb.rpc('gn_request',{p_store:id,p_reason:box.querySelector('[data-f=rs]').value});
+ if(a==='end')r=await sb.rpc('gn_admin_end',{p_store:id});
+ if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 탈퇴 (매장 장부·계정 전부 삭제)';return}r=await sb.rpc('gn_admin_remove',{p_store:id})}
+ if(r&&r.error){acc.textContent='안 됐어요: '+r.error.message;return}
+ if(a==='send'){const f=await sb.functions.invoke('gn-notify',{body:{store:id}}).catch(e=>({error:e}));await load();const el=document.querySelector(`[data-id="${id}"] .acc`);if(el)el.insertAdjacentText('beforeend',f&&f.error?' · 알림 메일은 못 보냈어요 (메일 설정 전이면 정상). 회원이 앱을 열면 팝업이 떠요.':' · 회원에게 알림 메일 보냄');return}
+ load()});
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lm').textContent='확인 중…';const{error}=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});
+ if(error){$('lm').textContent='이메일이나 비밀번호가 맞지 않아요.';return}$('lm').textContent='';start()});
+$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+start()})();
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{}))</script></body></html>
