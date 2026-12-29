@@ -17,6 +17,8 @@ const QK=()=>'gnc:pending:'+sid(),BK=()=>'gnc:base:'+sid();
 const jget=(k,d)=>{try{return JSON.parse(W.getItem(k)||'null')??d}catch(e){return d}};
 const pend=()=>jget(QK(),{}),savePend=p=>{try{W.setItem(QK(),JSON.stringify(p))}catch(e){}};
 const base=()=>jget(BK(),{}),saveBase=b=>{try{W.setItem(BK(),JSON.stringify(b))}catch(e){}};
+/* 서버에서 온 장부 글자에 HTML 태그가 섞여 있으면 태그로 동작 못 하게 '<'만 전각 '＜'로 바꿈 (JSON의 \\u003c 표기 포함) */
+const safe=v=>typeof v==='string'?v.replace(/(?<!\\)((?:\\\\)*)\\u003c(?=[a-z\/!?\\])/gi,'$1＜').replace(/<(?=[a-z\/!?\\])/gi,'＜'):v;
 function status(s){onStatus(s)}
 function push(cur,k,v){if(!uid||!store||cur!==sid()||!DKEYS.includes(k)||(VIEW&&!EDIT))return;const p=pend();p[k]=1;savePend(p);clearTimeout(timer);timer=setTimeout(flush,700)}
 /* 3방향 합치기: 마지막으로 맞춘 값(b), 내 값(l), 서버 값(r) */
@@ -36,7 +38,7 @@ async function saveKey(k,b){  // 한 항목 저장: 서버 값이 그사이 바�
  let merged=false;
  for(let i=0;i<4;i++){
   let v=W.getItem(pre()+k);if(v==null)return merged;
-  const{data:r,error:e1}=await sb.from('gn_sdata').select('v,updated_at').eq('store_id',store).eq('k',k).maybeSingle();if(e1)throw e1;
+  const{data:r,error:e1}=await sb.from('gn_sdata').select('v,updated_at').eq('store_id',store).eq('k',k).maybeSingle();if(e1)throw e1;if(r)r.v=safe(r.v);
   if(r&&r.v!==b[k]&&r.v!==v){const m=merge3(b[k],v,r.v);if(m!==v){v=m;W.setItem(pre()+k,v);merged=true}}
   if(r&&r.v===v){b[k]=v;return merged}
   const now=new Date().toISOString();
@@ -58,7 +60,7 @@ async function flush(){
 async function pull(){
  const{data,error}=await sb.from('gn_sdata').select('k,v,updated_at').eq('store_id',store);if(error)throw error;
  const p=pend(),b=base();
- for(const r of data){if(r.updated_at>lastSeen)lastSeen=r.updated_at;if(p[r.k])continue;try{W.setItem(pre()+r.k,r.v);b[r.k]=r.v}catch(e){}}
+ for(const r of data){if(r.updated_at>lastSeen)lastSeen=r.updated_at;r.v=safe(r.v);if(p[r.k])continue;try{W.setItem(pre()+r.k,r.v);b[r.k]=r.v}catch(e){}}
  saveBase(b);return data.length;
 }
 async function newest(){const{data}=await sb.from('gn_sdata').select('updated_at').eq('store_id',store).order('updated_at',{ascending:false}).limit(1);return data&&data[0]?data[0].updated_at:''}
