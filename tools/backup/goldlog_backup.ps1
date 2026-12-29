@@ -103,7 +103,7 @@ function Restore-Store{
   if($p.store -ne $s.id -or $have[$p.name]){continue};$b=[IO.File]::ReadAllBytes((Join-Path (Join-Path $Photos (SafeName $p.store)) $p.file))
   $enc=($p.name -split '/'|ForEach-Object{[Uri]::EscapeDataString($_)}) -join '/'
   [void](Send 'POST' "/storage/v1/object/gn-photos/$($s.id)/$enc" $b @{'Content-Type'=$p.mime});$pn++}
- Log "되살리기 성공: $($s.name), $($dir.Name) 상태로 장부 ${n묶}음, 없어진 사진 ${pn}장"}
+ Log "되살리기 성공: $($s.name), $($dir.Name) 상태로 장부 ${n}묶음, 없어진 사진 ${pn}장"}
 
 $script:Http=New-Object System.Net.Http.HttpClient;$script:Http.Timeout=[TimeSpan]::FromMinutes(5)
 try{
